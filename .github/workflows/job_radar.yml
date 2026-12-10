@@ -2,14 +2,14 @@ name: Daily Job Radar
 
 on:
   schedule:
-    # Runs every 2 hours from 8:00 AM to 10:00 PM IST (02:30 to 16:30 UTC)
-    - cron: "30 2,4,6,8,10,12,14,16 * * *"
+    # Cloud backup every 30 minutes during peak Indian hiring hours (8:30 AM to 7:30 PM+ IST)
+    - cron: "*/30 3-14 * * *"
   workflow_dispatch:
     inputs:
       hours_old:
-        description: "Lookback window in hours (default: 4)"
+        description: "Lookback window in hours (default: 2)"
         required: false
-        default: "4"
+        default: "2"
       skip_ai:
         description: "Skip Gemini API and use local keyword scoring"
         required: false
@@ -48,7 +48,7 @@ jobs:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          HOURS_OLD: ${{ github.event.inputs.hours_old || '4' }}
+          HOURS_OLD: ${{ github.event.inputs.hours_old || '2' }}
         run: |
           if [ "${{ github.event.inputs.skip_ai }}" = "true" ]; then
             python main.py --skip-ai

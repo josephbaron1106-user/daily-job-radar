@@ -18,6 +18,7 @@ env/
 .DS_Store
 Thumbs.db
 
-# Dated local reports (keep output/latest_digest.md & data/seen_jobs.json trackable)
+# Dated local reports & background logs (keep output/latest_digest.md & data/seen_jobs.json trackable)
 output/daily_radar_*.md
 output/*.csv
+data/*.log*

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import random
 import re
 import time
 from dataclasses import asdict, dataclass
@@ -285,6 +286,66 @@ def filter_and_normalize_jobs(
     return results
 
 
+def _scrape_sites_resilient(
+    scrape_fn: Any,
+    sites: list[str],
+    term: str,
+    location: str,
+    results_wanted: int,
+    hours_old: int,
+    country_indeed: str,
+) -> list[pd.DataFrame]:
+    """Query configured sites together, falling back per-site on rate-limit/errors."""
+    if not sites:
+        return []
+    try:
+        df = scrape_fn(
+            site_name=sites,
+            search_term=term,
+            google_search_term=f"{term} jobs in {location}",
+            location=location,
+            results_wanted=results_wanted,
+            hours_old=hours_old,
+            country_indeed=country_indeed,
+            linkedin_fetch_description=True,
+        )
+        return [df] if df is not None and not df.empty else []
+    except Exception as exc:
+        logger.warning(
+            "Batch scrape failed for sites=%s, term='%s', location='%s' (%s); retrying per site...",
+            sites,
+            term,
+            location,
+            exc,
+        )
+
+    frames: list[pd.DataFrame] = []
+    for site in sites:
+        try:
+            df_single = scrape_fn(
+                site_name=[site],
+                search_term=term,
+                google_search_term=f"{term} jobs in {location}",
+                location=location,
+                results_wanted=results_wanted,
+                hours_old=hours_old,
+                country_indeed=country_indeed,
+                linkedin_fetch_description=True,
+            )
+            if df_single is not None and not df_single.empty:
+                frames.append(df_single)
+        except Exception as site_exc:
+            logger.warning(
+                "Site '%s' failed for term='%s', location='%s': %s",
+                site,
+                term,
+                location,
+                site_exc,
+            )
+        time.sleep(random.uniform(1.5, 3.5))
+    return frames
+
+
 def scrape_all_jobs(
     config: RadarConfig,
     seen_keys: set[str] | None = None,
@@ -306,40 +367,70 @@ def scrape_all_jobs(
 
     for term in config.search_terms:
         for location in config.locations:
-            logger.info("Scraping '%s' in '%s' across %s (hours_old=%d)...", term, location, config.sites, hours_old)
-            try:
-                df = scrape_jobs(
-                    site_name=config.sites,
-                    search_term=term,
-                    google_search_term=f"{term} jobs in {location}",
-                    location=location,
-                    results_wanted=results_wanted,
-                    hours_old=hours_old,
-                    country_indeed=config.country_indeed,
-                    linkedin_fetch_description=True,
-                )
-            except Exception as exc:
-                logger.warning(
-                    "Scrape failed for term='%s', location='%s': %s",
-                    term,
-                    location,
-                    exc,
-                )
-                time.sleep(1.5)
-                continue
-
-            batch = filter_and_normalize_jobs(
-                df=df,
-                config=config,
-                seen_keys=local_seen,
-                search_term=term,
-                fallback_location=location,
+            logger.info(
+                "Scraping '%s' in '%s' across %s (hours_old=%d)...",
+                term,
+                location,
+                config.sites,
+                hours_old,
             )
-            for item in batch:
-                local_seen.add(item.job_key)
+            frames = _scrape_sites_resilient(
+                scrape_fn=scrape_jobs,
+                sites=config.sites,
+                term=term,
+                location=location,
+                results_wanted=results_wanted,
+                hours_old=hours_old,
+                country_indeed=config.country_indeed,
+            )
+
+            batch: list[JobPosting] = []
+            for df in frames:
+                new_items = filter_and_normalize_jobs(
+                    df=df,
+                    config=config,
+                    seen_keys=local_seen,
+                    search_term=term,
+                    fallback_location=location,
+                )
+                for item in new_items:
+                    local_seen.add(item.job_key)
+                batch.extend(new_items)
+
+            # Optional graceful fallback (e.g. LinkedIn) only when primary boards yield 0 new hits
+            if not batch and config.fallback_sites:
+                fallback_sites = [s for s in config.fallback_sites if s not in config.sites]
+                if fallback_sites:
+                    logger.info(
+                        "Primary sites returned 0 new jobs for '%s' (%s); trying fallback %s...",
+                        term,
+                        location,
+                        fallback_sites,
+                    )
+                    fb_frames = _scrape_sites_resilient(
+                        scrape_fn=scrape_jobs,
+                        sites=fallback_sites,
+                        term=term,
+                        location=location,
+                        results_wanted=results_wanted,
+                        hours_old=hours_old,
+                        country_indeed=config.country_indeed,
+                    )
+                    for df in fb_frames:
+                        new_items = filter_and_normalize_jobs(
+                            df=df,
+                            config=config,
+                            seen_keys=local_seen,
+                            search_term=term,
+                            fallback_location=location,
+                        )
+                        for item in new_items:
+                            local_seen.add(item.job_key)
+                        batch.extend(new_items)
+
             collected.extend(batch)
             logger.info("Found %d new candidate jobs for '%s' (%s).", len(batch), term, location)
-            time.sleep(1.5)
+            time.sleep(random.uniform(1.5, 3.5))
 
     collected.sort(key=lambda j: j.pre_score, reverse=True)
     return collected

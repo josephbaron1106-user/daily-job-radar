@@ -6,19 +6,37 @@ import argparse
 import logging
 from dataclasses import replace
 from datetime import datetime
+from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
-from config import RadarConfig, load_config
+from config import BASE_DIR, RadarConfig, load_config
 from matcher import match_jobs
 from notifier import dispatch_notifications
 from scraper import JobPosting, scrape_all_jobs
 from storage import load_seen_jobs, save_seen_jobs, write_reports
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
-)
-logger = logging.getLogger("daily_job_radar")
+
+def _configure_logging() -> logging.Logger:
+    log_dir = BASE_DIR / "data"
+    log_dir.mkdir(parents=True, exist_ok=True)
+    handlers: list[logging.Handler] = [
+        logging.StreamHandler(),
+        RotatingFileHandler(
+            log_dir / "radar.log",
+            maxBytes=1_000_000,
+            backupCount=3,
+            encoding="utf-8",
+        ),
+    ]
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+        handlers=handlers,
+    )
+    return logging.getLogger("daily_job_radar")
+
+
+logger = _configure_logging()
 
 
 def _sample_jobs() -> list[JobPosting]:

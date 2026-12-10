@@ -54,16 +54,24 @@ if "pandas" not in sys.modules:
 
 import pandas as pd
 
-from config import DEFAULT_LOCATIONS, DEFAULT_SEARCH_TERMS, RadarConfig
+from config import (
+    DEFAULT_FALLBACK_SITES,
+    DEFAULT_LOCATIONS,
+    DEFAULT_SEARCH_TERMS,
+    DEFAULT_SITES,
+    RadarConfig,
+)
 from matcher import TRACK_FDE, TRACK_JAVA, MatchedJob, heuristic_evaluate_job, match_jobs
 from notifier import dispatch_notifications, send_email_notification
 from scraper import (
     JobPosting,
+    _scrape_sites_resilient,
     build_job_key,
     canonicalize_url,
     filter_and_normalize_jobs,
     has_high_experience_requirement,
     is_allowed_location,
+    scrape_all_jobs,
 )
 from storage import load_seen_jobs, save_seen_jobs, write_reports
 
@@ -73,7 +81,11 @@ class ConfigTests(unittest.TestCase):
         cfg = RadarConfig()
         self.assertEqual(cfg.locations, ["Chennai", "Bengaluru"])
         self.assertEqual(DEFAULT_LOCATIONS, ["Chennai", "Bengaluru"])
-        self.assertEqual(cfg.hours_old, 4)
+        self.assertEqual(cfg.sites, ["indeed", "naukri"])
+        self.assertEqual(DEFAULT_SITES, ["indeed", "naukri"])
+        self.assertEqual(cfg.fallback_sites, ["linkedin"])
+        self.assertEqual(DEFAULT_FALLBACK_SITES, ["linkedin"])
+        self.assertEqual(cfg.hours_old, 2)
         self.assertEqual(cfg.min_match_score, 75)
         self.assertIn("Java Full Stack Developer", DEFAULT_SEARCH_TERMS)
         self.assertIn("Forward Deployed Engineer", DEFAULT_SEARCH_TERMS)
@@ -159,6 +171,53 @@ class ScraperTests(unittest.TestCase):
         self.assertEqual(len(jobs), 1)
         self.assertEqual(jobs[0].title, "Junior Java Full Stack Developer")
         self.assertGreater(jobs[0].pre_score, 40)
+
+    def test_resilient_per_site_fallback_and_linkedin_optional_fallback(self) -> None:
+        calls = []
+
+        def _fake_scrape_jobs(**kwargs):
+            sites = kwargs["site_name"]
+            calls.append(list(sites))
+            if sites == ["indeed", "naukri"]:
+                raise RuntimeError("429 Too Many Requests on indeed")
+            if sites == ["indeed"]:
+                raise RuntimeError("429 Too Many Requests")
+            if sites == ["naukri"]:
+                return pd.DataFrame([])
+            if sites == ["linkedin"]:
+                return pd.DataFrame(
+                    [
+                        {
+                            "title": "Junior Java Full Stack Developer",
+                            "company": "StartupLabs",
+                            "location": "Bengaluru, India",
+                            "site": "linkedin",
+                            "job_url": "https://linkedin.com/jobs/view/999",
+                            "description": "Java 21, Spring Boot, React.js, 0-2 years.",
+                            "is_remote": False,
+                        }
+                    ]
+                )
+            return pd.DataFrame([])
+
+        cfg = RadarConfig(
+            search_terms=["Java Full Stack Developer"],
+            locations=["Bengaluru"],
+            sites=["indeed", "naukri"],
+            fallback_sites=["linkedin"],
+        )
+        jobspy_stub = types.ModuleType("jobspy")
+        jobspy_stub.scrape_jobs = _fake_scrape_jobs
+
+        with (
+            patch.dict(sys.modules, {"jobspy": jobspy_stub}),
+            patch("scraper.time.sleep", return_value=None),
+        ):
+            results = scrape_all_jobs(cfg, seen_keys=set())
+
+        self.assertEqual(len(results), 1)
+        self.assertEqual(results[0].site, "linkedin")
+        self.assertEqual(calls, [["indeed", "naukri"], ["indeed"], ["naukri"], ["linkedin"]])
 
 
 class MatcherAndStorageTests(unittest.TestCase):
