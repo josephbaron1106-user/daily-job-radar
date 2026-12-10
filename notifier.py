@@ -45,29 +45,43 @@ def _build_html_email(matches: list[MatchedJob], min_score: int, run_date: str) 
     cards: list[str] = []
     for idx, m in enumerate(recommended, start=1):
         skills = ", ".join(m.matching_skills) or "N/A"
+        outreach = html.escape(m.linkedin_outreach or "").replace("\n", "<br>")
         cards.append(
             f"""
-            <div style="border:1px solid #e2e8f0;border-radius:8px;padding:14px;margin-bottom:12px;">
-              <h3 style="margin:0 0 6px 0;">
+            <div style="border:1px solid #e2e8f0;border-radius:8px;padding:14px;margin-bottom:14px;">
+              <div style="margin-bottom:6px;">
+                <span style="display:inline-block;background:#0f172a;color:#ffffff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:4px;">
+                  {html.escape(m.track_badge)}
+                </span>
+                <span style="display:inline-block;background:#dcfce7;color:#166534;font-size:12px;font-weight:700;padding:2px 8px;border-radius:4px;margin-left:6px;">
+                  {html.escape(m.estimated_salary_tier)}
+                </span>
+              </div>
+              <h3 style="margin:4px 0 6px 0;">
                 {idx}. <a href="{html.escape(m.job.job_url)}">{html.escape(m.job.title)}</a>
                 — {html.escape(m.job.company)}
               </h3>
               <p style="margin:0 0 8px 0;color:#475569;font-size:14px;">
                 <strong>Score:</strong> {m.match_score}/100 ({html.escape(m.fit_level)}) |
+                <strong>Type:</strong> {html.escape(m.company_type)} |
                 <strong>Location:</strong> {html.escape(m.job.location)} |
                 <strong>Source:</strong> {html.escape(m.job.site)}
               </p>
               <p style="margin:0 0 6px 0;font-size:14px;"><strong>Matching Skills:</strong> {html.escape(skills)}</p>
               <p style="margin:0 0 6px 0;font-size:14px;"><strong>Why it fits:</strong> {html.escape(m.reason)}</p>
-              <p style="margin:0;font-size:14px;"><strong>Pitch:</strong> {html.escape(m.tailored_pitch)}</p>
+              <p style="margin:0 0 8px 0;font-size:14px;"><strong>Application Hook:</strong> {html.escape(m.tailored_pitch)}</p>
+              <div style="background:#f8fafc;border-left:3px solid #2563eb;padding:8px 10px;font-size:13px;">
+                <strong>LinkedIn Recruiter Outreach (3-line):</strong><br>
+                {outreach}
+              </div>
             </div>
             """
         )
 
     return (
-        f"<h2>Daily Job Radar — {html.escape(run_date)}</h2>"
-        f"<p>Found <strong>{len(recommended)}</strong> recommended match(es) "
-        f"(score &gt;= {min_score}%):</p>"
+        f"<h2>[NEW JOB ALERT] Daily Job Radar — {html.escape(run_date)}</h2>"
+        f"<p>Found <strong>{len(recommended)}</strong> new high-fit match(es) "
+        f"(score &gt;= {min_score}% in Chennai / Bengaluru):</p>"
         + "\n".join(cards)
     )
 
@@ -79,7 +93,15 @@ def send_email_notification(
     csv_path: Path | None,
     run_date: str,
 ) -> bool:
-    """Send digest email via Gmail SMTP when credentials are configured."""
+    """Send digest email via Gmail SMTP only when >= 1 new match meets min_match_score."""
+    recommended = [m for m in matches if m.match_score >= config.min_match_score]
+    if not recommended:
+        logger.info(
+            "0 new jobs scored >= %d%%; skipping email alert (zero-spam mode).",
+            config.min_match_score,
+        )
+        return False
+
     smtp_email = config.smtp_email.strip()
     app_password = "".join(config.smtp_app_password.split())
     notify_email = config.notify_email.strip()
@@ -94,9 +116,11 @@ def send_email_notification(
             len(app_password),
         )
 
-    recommended = [m for m in matches if m.match_score >= config.min_match_score]
     msg = EmailMessage()
-    msg["Subject"] = f"Daily Job Radar ({run_date}): {len(recommended)} Match(es) >= {config.min_match_score}%"
+    msg["Subject"] = (
+        f"[NEW JOB ALERT] Daily Job Radar ({run_date}): "
+        f"{len(recommended)} Match(es) >= {config.min_match_score}%"
+    )
     msg["From"] = smtp_email
     msg["To"] = notify_email
     msg.set_content(digest_md)
@@ -120,7 +144,7 @@ def send_email_notification(
             server.ehlo()
             server.login(smtp_email, app_password)
             server.send_message(msg)
-        logger.info("Sent email digest to %s via smtp.gmail.com:587 (STARTTLS).", notify_email)
+        logger.info("Sent email alert to %s via smtp.gmail.com:587 (STARTTLS).", notify_email)
         return True
     except smtplib.SMTPAuthenticationError as exc:
         logger.error(
@@ -141,7 +165,7 @@ def send_email_notification(
         with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=30, context=ssl_context) as server:
             server.login(smtp_email, app_password)
             server.send_message(msg)
-        logger.info("Sent email digest to %s via smtp.gmail.com:465 (SMTP_SSL).", notify_email)
+        logger.info("Sent email alert to %s via smtp.gmail.com:465 (SMTP_SSL).", notify_email)
         return True
     except smtplib.SMTPAuthenticationError as exc:
         logger.error(
@@ -163,12 +187,13 @@ def send_email_notification(
 def _format_short_alert(matches: list[MatchedJob], min_score: int, run_date: str) -> str:
     recommended = [m for m in matches if m.match_score >= min_score]
     if not recommended:
-        return f"Daily Job Radar ({run_date}): No new jobs >= {min_score}% today."
+        return ""
 
-    lines = [f"Daily Job Radar ({run_date}) — {len(recommended)} Top Match(es):", ""]
+    lines = [f"[NEW JOB ALERT] Daily Job Radar ({run_date}) — {len(recommended)} Match(es):", ""]
     for idx, m in enumerate(recommended[:10], start=1):
         lines.append(
-            f"{idx}. [{m.match_score}%] {m.job.title} @ {m.job.company} ({m.job.location})\n{m.job.job_url}"
+            f"{idx}. {m.track_badge} [{m.match_score}% | {m.estimated_salary_tier}] "
+            f"{m.job.title} @ {m.job.company} ({m.job.location})\n{m.job.job_url}"
         )
     return "\n".join(lines)
 
@@ -178,11 +203,14 @@ def send_discord_notification(
     matches: list[MatchedJob],
     run_date: str,
 ) -> bool:
-    """Post top matches to a Discord webhook if DISCORD_WEBHOOK_URL is set."""
+    """Post top matches to a Discord webhook only when >= 1 match qualifies."""
     if not config.discord_webhook_url:
         return False
 
     text = _format_short_alert(matches, config.min_match_score, run_date)[:1900]
+    if not text:
+        return False
+
     payload = json.dumps({"content": text}).encode("utf-8")
     req = urllib.request.Request(
         config.discord_webhook_url,
@@ -205,11 +233,14 @@ def send_telegram_notification(
     matches: list[MatchedJob],
     run_date: str,
 ) -> bool:
-    """Post top matches to Telegram if bot token and chat ID are configured."""
+    """Post top matches to Telegram only when >= 1 match qualifies."""
     if not (config.telegram_bot_token and config.telegram_chat_id):
         return False
 
     text = _format_short_alert(matches, config.min_match_score, run_date)[:4000]
+    if not text:
+        return False
+
     url = f"https://api.telegram.org/bot{config.telegram_bot_token}/sendMessage"
     payload = json.dumps(
         {
@@ -242,10 +273,18 @@ def dispatch_notifications(
     run_date: str,
     dry_run: bool = False,
 ) -> None:
-    """Trigger all configured zero-cost notifications."""
+    """Trigger configured notifications (zero-spam: only alerts when >= 1 strong match exists)."""
     write_github_summary(digest_md)
     if dry_run:
         logger.info("Dry run enabled — skipping email/Discord/Telegram notifications.")
+        return
+
+    recommended_count = sum(1 for m in matches if m.match_score >= config.min_match_score)
+    if recommended_count == 0:
+        logger.info(
+            "0 new matches >= %d%% found in this cycle; exiting cleanly with no alert sent.",
+            config.min_match_score,
+        )
         return
 
     send_email_notification(config, matches, digest_md, csv_path, run_date)

@@ -22,7 +22,7 @@ logger = logging.getLogger("daily_job_radar")
 
 
 def _sample_jobs() -> list[JobPosting]:
-    """Provide realistic offline sample postings for quick smoke testing."""
+    """Provide realistic offline sample postings across Track 1 and Track 2."""
     return [
         JobPosting(
             job_key="sample-java-001",
@@ -33,31 +33,32 @@ def _sample_jobs() -> list[JobPosting]:
             job_url="https://example.com/jobs/junior-java-fullstack",
             date_posted=datetime.now().strftime("%Y-%m-%d"),
             is_remote=False,
-            salary="INR 500000-700000 yearly",
+            salary="INR 900000-1100000 yearly",
             description=(
-                "Looking for a 2026 graduate or 0-1 year experienced Full Stack Developer "
-                "with hands-on Java 21, Spring Boot, Spring Data JPA, REST APIs, MySQL, "
-                "React.js, Git, Maven, and basic AWS deployment experience."
+                "Product FinTech startup hiring 0-2 years Junior Full Stack Developer "
+                "with Java 21, Spring Boot, Spring Data JPA, REST APIs, MySQL, React.js, "
+                "TypeScript, and AWS deployment experience."
             ),
             search_term="Java Full Stack Developer",
-            pre_score=92,
+            pre_score=94,
         ),
         JobPosting(
-            job_key="sample-spring-002",
-            title="Associate Software Engineer - Backend (Java / Spring Boot)",
-            company="CloudScale Systems",
+            job_key="sample-fde-002",
+            title="Forward Deployed Software Engineer (AI Agents)",
+            company="AgentForge AI",
             location="Bengaluru, Karnataka, India",
             site="sample",
-            job_url="https://example.com/jobs/associate-java-backend",
+            job_url="https://example.com/jobs/fde-ai-startup",
             date_posted=datetime.now().strftime("%Y-%m-%d"),
-            is_remote=True,
-            salary="INR 600000 yearly",
+            is_remote=False,
+            salary="INR 1000000-1400000 yearly",
             description=(
-                "Fresher / Entry-level Java Backend role building microservices and RESTful APIs "
-                "with Spring Boot, Hibernate, MySQL, Postman testing, and Docker basics."
+                "AI-native startup seeking entry-level Forward Deployed Engineer (0-2 yrs) "
+                "for rapid full-stack prototyping, LLM/AI agent integration, React + Java/REST APIs, "
+                "Docker/AWS deployment, and client-facing technical engineering."
             ),
-            search_term="Spring Boot Developer",
-            pre_score=84,
+            search_term="Forward Deployed Engineer",
+            pre_score=92,
         ),
     ]
 
@@ -70,7 +71,7 @@ def _load_resume(path: Path) -> str:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Automated Daily Job Radar using JobSpy + Gemini AI."
+        description="Continuous Daily Job Radar using JobSpy + Gemini AI."
     )
     parser.add_argument(
         "--dry-run",
@@ -103,7 +104,7 @@ def parse_args() -> argparse.Namespace:
         "--min-score",
         type=int,
         default=None,
-        help="Override MIN_MATCH_SCORE threshold for recommendations.",
+        help="Override MIN_MATCH_SCORE threshold for alerts.",
     )
     parser.add_argument(
         "--sample",
@@ -174,7 +175,7 @@ def run_radar(args: argparse.Namespace) -> int:
 
     recommended_count = sum(1 for m in matches if m.match_score >= config.min_match_score)
     logger.info(
-        "Daily Job Radar finished: %d evaluated, %d recommended (>= %d%%).",
+        "Daily Job Radar finished: %d evaluated, %d alert-worthy (>= %d%%).",
         len(matches),
         recommended_count,
         config.min_match_score,

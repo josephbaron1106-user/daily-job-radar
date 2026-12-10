@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import smtplib
 import sys
 import tempfile
 import types
@@ -51,20 +52,32 @@ if "pandas" not in sys.modules:
         pd_stub.isna = lambda v: v is None
         sys.modules["pandas"] = pd_stub
 
-import smtplib
 import pandas as pd
 
-from config import RadarConfig
-from matcher import heuristic_evaluate_job, match_jobs
-from notifier import send_email_notification
+from config import DEFAULT_LOCATIONS, DEFAULT_SEARCH_TERMS, RadarConfig
+from matcher import TRACK_FDE, TRACK_JAVA, MatchedJob, heuristic_evaluate_job, match_jobs
+from notifier import dispatch_notifications, send_email_notification
 from scraper import (
     JobPosting,
     build_job_key,
     canonicalize_url,
     filter_and_normalize_jobs,
     has_high_experience_requirement,
+    is_allowed_location,
 )
 from storage import load_seen_jobs, save_seen_jobs, write_reports
+
+
+class ConfigTests(unittest.TestCase):
+    def test_strict_defaults_for_continuous_two_track_alerts(self) -> None:
+        cfg = RadarConfig()
+        self.assertEqual(cfg.locations, ["Chennai", "Bengaluru"])
+        self.assertEqual(DEFAULT_LOCATIONS, ["Chennai", "Bengaluru"])
+        self.assertEqual(cfg.hours_old, 4)
+        self.assertEqual(cfg.min_match_score, 75)
+        self.assertIn("Java Full Stack Developer", DEFAULT_SEARCH_TERMS)
+        self.assertIn("Forward Deployed Engineer", DEFAULT_SEARCH_TERMS)
+        self.assertIn("AI Forward Deployed Engineer", DEFAULT_SEARCH_TERMS)
 
 
 class ScraperTests(unittest.TestCase):
@@ -73,11 +86,20 @@ class ScraperTests(unittest.TestCase):
         cleaned = canonicalize_url(raw)
         self.assertEqual(cleaned, "https://example.com/jobs/123?id=42")
 
-    def test_high_experience_filter(self) -> None:
+    def test_high_experience_filter_rejects_3_plus_years(self) -> None:
+        self.assertTrue(has_high_experience_requirement("Requires 3+ years of Java experience"))
+        self.assertTrue(has_high_experience_requirement("Minimum 3-5 years in Spring Boot"))
         self.assertTrue(has_high_experience_requirement("Requires 5+ years of Java experience"))
-        self.assertTrue(has_high_experience_requirement("Minimum 4-7 years in Spring Boot"))
         self.assertFalse(has_high_experience_requirement("0-2 years experience, freshers welcome"))
-        self.assertFalse(has_high_experience_requirement("0-5 years experience in Java"))
+        self.assertFalse(has_high_experience_requirement("0-3 years experience in Java"))
+
+    def test_strict_location_filter_chennai_and_bengaluru_only(self) -> None:
+        locs = ["Chennai", "Bengaluru"]
+        self.assertTrue(is_allowed_location("Chennai, Tamil Nadu, India", locs))
+        self.assertTrue(is_allowed_location("Bengaluru, Karnataka, India", locs))
+        self.assertTrue(is_allowed_location("Bangalore Urban, Karnataka", locs))
+        self.assertFalse(is_allowed_location("Hyderabad, Telangana, India", locs))
+        self.assertFalse(is_allowed_location("Pune, Maharashtra, India", locs))
 
     def test_filter_and_deduplicate_jobs(self) -> None:
         cfg = RadarConfig()
@@ -88,7 +110,7 @@ class ScraperTests(unittest.TestCase):
                 "location": "Chennai, India",
                 "site": "indeed",
                 "job_url": "https://indeed.co.in/viewjob?jk=111&utm_source=test",
-                "description": "Java 21, Spring Boot, React.js, MySQL for 2026 freshers.",
+                "description": "Java 21, Spring Boot, React.js, TypeScript, MySQL for 0-2 yrs.",
                 "is_remote": False,
             },
             {
@@ -98,11 +120,21 @@ class ScraperTests(unittest.TestCase):
                 "location": "Chennai, India",
                 "site": "indeed",
                 "job_url": "https://indeed.co.in/viewjob?jk=111&utm_medium=email",
-                "description": "Java 21, Spring Boot, React.js, MySQL for 2026 freshers.",
+                "description": "Java 21, Spring Boot, React.js, TypeScript, MySQL for 0-2 yrs.",
                 "is_remote": False,
             },
             {
-                # Should be excluded by title seniority keyword
+                # Excluded by city (Hyderabad not in Chennai/Bengaluru)
+                "title": "Junior Java Full Stack Developer",
+                "company": "HydCo",
+                "location": "Hyderabad, Telangana, India",
+                "site": "linkedin",
+                "job_url": "https://linkedin.com/jobs/view/444",
+                "description": "Java 21, Spring Boot, React.js",
+                "is_remote": False,
+            },
+            {
+                # Excluded by title seniority keyword
                 "title": "Senior Java Architect",
                 "company": "BigCorp",
                 "location": "Bengaluru, India",
@@ -112,13 +144,13 @@ class ScraperTests(unittest.TestCase):
                 "is_remote": False,
             },
             {
-                # Should be excluded by 5+ years experience requirement
+                # Excluded by 3+ years experience requirement
                 "title": "Java Backend Developer",
                 "company": "OldTech",
-                "location": "Hyderabad, India",
+                "location": "Bengaluru, India",
                 "site": "naukri",
                 "job_url": "https://naukri.com/job/333",
-                "description": "Must have 5+ years of production Spring Boot experience.",
+                "description": "Must have 3+ years of production Spring Boot experience.",
                 "is_remote": False,
             },
         ]
@@ -130,31 +162,55 @@ class ScraperTests(unittest.TestCase):
 
 
 class MatcherAndStorageTests(unittest.TestCase):
-    def _sample_posting(self, key: str = "abc123") -> JobPosting:
+    def _sample_posting(
+        self,
+        key: str = "abc123",
+        title: str = "Java Spring Boot & React Developer (Fresher)",
+        desc: str = "Product startup hiring 0-2 yrs with Java 21, Spring Boot, React.js, TypeScript, MySQL, AWS.",
+        search_term: str = "Java Full Stack Developer",
+    ) -> JobPosting:
         return JobPosting(
             job_key=key,
-            title="Java Spring Boot & React Developer (Fresher)",
+            title=title,
             company="Acme Software",
             location="Chennai, India",
             site="indeed",
             job_url="https://example.com/job/1",
             date_posted="2026-12-10",
-            is_remote=True,
-            salary="INR 600000 yearly",
-            description="Java 21, Spring Boot, Hibernate, MySQL, React.js, REST API, AWS.",
-            search_term="Java Full Stack Developer",
-            pre_score=88,
+            is_remote=False,
+            salary="INR 900000 yearly",
+            description=desc,
+            search_term=search_term,
+            pre_score=90,
         )
 
-    def test_heuristic_scoring_and_skip_ai(self) -> None:
+    def test_heuristic_track_detection_and_rejection(self) -> None:
         cfg = RadarConfig()
-        job = self._sample_posting()
-        matched = match_jobs([job], "Joseph Baron Java Spring Boot React MySQL", cfg, skip_ai=True)
-        self.assertEqual(len(matched), 1)
-        self.assertEqual(matched[0].scored_by, "heuristic")
-        self.assertGreaterEqual(matched[0].match_score, 75)
+        java_job = self._sample_posting()
+        fde_job = self._sample_posting(
+            key="fde-1",
+            title="AI Forward Deployed Engineer",
+            desc="AI startup rapid prototyping with LLM agents, React, Docker, AWS, client-facing.",
+            search_term="AI Forward Deployed Engineer",
+        )
+        support_job = self._sample_posting(
+            key="sup-1",
+            title="Application Support Engineer",
+            desc="L1 support with rotational shifts and 3.5 LPA package.",
+            search_term="Associate Software Engineer Java",
+        )
 
-    def test_gemini_mocked_batch_scoring(self) -> None:
+        results = match_jobs([java_job, fde_job, support_job], "Resume", cfg, skip_ai=True)
+        by_key = {r.job.job_key: r for r in results}
+
+        self.assertEqual(by_key["abc123"].track, TRACK_JAVA)
+        self.assertGreaterEqual(by_key["abc123"].match_score, 75)
+        self.assertEqual(by_key["fde-1"].track, TRACK_FDE)
+        self.assertGreaterEqual(by_key["fde-1"].match_score, 75)
+        self.assertLess(by_key["sup-1"].match_score, 50)
+        self.assertEqual(len(by_key["fde-1"].linkedin_outreach.splitlines()), 3)
+
+    def test_gemini_mocked_batch_scoring_with_tracks_and_outreach(self) -> None:
         cfg = RadarConfig(gemini_api_key="fake-key")
         job = self._sample_posting("key-999")
 
@@ -162,13 +218,21 @@ class MatcherAndStorageTests(unittest.TestCase):
             "evaluations": [
                 {
                     "job_key": "key-999",
+                    "track": TRACK_JAVA,
                     "match_score": 93,
                     "fit_level": "Strong Fit",
+                    "estimated_salary_tier": "9-12 LPA (Product Startup)",
+                    "company_type": "Product Startup",
                     "experience_alignment": "0-1 years — aligns with 2026 internships",
                     "matching_skills": ["Java 21", "Spring Boot", "React.js", "MySQL"],
-                    "missing_skills": [],
+                    "missing_skills": ["TypeScript"],
                     "reason": "Direct overlap with candidate's full-stack Java/React internships.",
                     "tailored_pitch": "Highlight Flowra e-commerce and CloudFront deployment.",
+                    "linkedin_outreach": (
+                        "Hi Recruiter, I saw the Junior Java Full Stack role at Acme Software in Chennai.\n"
+                        "I built Flowra (Java 21, Spring Boot, React, MySQL, Razorpay) and deployed an AI app on AWS.\n"
+                        "Would love to connect and share my resume for an interview!"
+                    ),
                 }
             ]
         }
@@ -192,11 +256,13 @@ class MatcherAndStorageTests(unittest.TestCase):
 
         self.assertEqual(len(results), 1)
         self.assertEqual(results[0].match_score, 93)
-        self.assertEqual(results[0].fit_level, "Strong Fit")
+        self.assertEqual(results[0].track, TRACK_JAVA)
+        self.assertEqual(results[0].estimated_salary_tier, "9-12 LPA (Product Startup)")
         self.assertEqual(results[0].scored_by, cfg.gemini_model)
+        self.assertEqual(len(results[0].linkedin_outreach.splitlines()), 3)
 
     def test_seen_jobs_and_report_writing(self) -> None:
-        job = self._sample_posting(build_job_key("https://example.com/1", "Dev", "Co", "IN"))
+        job = self._sample_posting(build_job_key("https://example.com/1", "Dev", "Co", "Chennai"))
         matched = [heuristic_evaluate_job(job)]
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -211,41 +277,76 @@ class MatcherAndStorageTests(unittest.TestCase):
             md_path, csv_path, digest = write_reports(
                 output_dir=out_dir,
                 matches=matched,
-                min_score=60,
+                min_score=75,
                 total_scraped=1,
                 run_date="2026-12-10",
             )
             self.assertTrue(md_path.exists())
             self.assertTrue(csv_path.exists())
             self.assertTrue((out_dir / "latest_digest.md").exists())
-            self.assertIn("Acme Software", digest)
+            self.assertIn("[TRACK 1: JAVA FULL STACK]", digest)
+            self.assertIn("LinkedIn Recruiter Outreach", digest)
 
 
 class NotifierTests(unittest.TestCase):
-    def _matched_list(self):
+    def _matched_list(self, score: int = 88, track: str = TRACK_JAVA) -> list[MatchedJob]:
         job = JobPosting(
             job_key="smtp-1",
-            title="Java Developer",
+            title="Junior Java Full Stack Developer",
             company="TestCo",
             location="Chennai, India",
             site="indeed",
             job_url="https://example.com/job/smtp-1",
             date_posted="2026-12-10",
             is_remote=False,
-            salary="",
-            description="Java 21 Spring Boot",
-            search_term="Java",
-            pre_score=80,
+            salary="INR 900000 yearly",
+            description="Java 21 Spring Boot React",
+            search_term="Java Full Stack Developer",
+            pre_score=88,
         )
-        return [heuristic_evaluate_job(job)]
+        return [
+            MatchedJob(
+                job=job,
+                track=track,
+                match_score=score,
+                fit_level="Strong Fit" if score >= 80 else "Low Fit",
+                estimated_salary_tier="9-12 LPA (Product Startup)",
+                company_type="Product Startup",
+                experience_alignment="0-2 yrs",
+                matching_skills=["Java 21", "Spring Boot", "React.js"],
+                missing_skills=[],
+                reason="Great stack overlap.",
+                tailored_pitch="Highlight Flowra.",
+                linkedin_outreach="Line 1\nLine 2\nLine 3",
+            )
+        ]
 
-    def test_gmail_starttls_587_strips_app_password_whitespace(self) -> None:
+    def test_zero_spam_skips_email_when_no_matches_meet_threshold(self) -> None:
+        cfg = RadarConfig(
+            smtp_email="sender@gmail.com",
+            smtp_app_password="abcd efgh ijkl mnop",
+            notify_email="dest@gmail.com",
+            min_match_score=75,
+        )
+        low_matches = self._matched_list(score=70)
+
+        with patch("notifier.smtplib.SMTP") as smtp_mock, patch("notifier.smtplib.SMTP_SSL") as ssl_mock:
+            ok = send_email_notification(cfg, low_matches, "Digest", None, "2026-12-10")
+            dispatch_notifications(cfg, low_matches, "Digest", None, "2026-12-10", dry_run=False)
+
+        self.assertFalse(ok)
+        smtp_mock.assert_not_called()
+        ssl_mock.assert_not_called()
+
+    def test_gmail_starttls_587_uses_alert_prefix_and_strips_password(self) -> None:
         cfg = RadarConfig(
             smtp_email="sender@gmail.com",
             smtp_app_password=" abcd efgh ijkl mnop \n",
             notify_email="dest@gmail.com",
+            min_match_score=75,
         )
         events = []
+        subjects = []
 
         class _FakeSMTP:
             def __init__(self, host, port, timeout=30):
@@ -268,12 +369,14 @@ class NotifierTests(unittest.TestCase):
 
             def send_message(self, msg):
                 events.append(("send", msg["To"]))
+                subjects.append(msg["Subject"])
 
         with patch("notifier.smtplib.SMTP", _FakeSMTP), patch("notifier.smtplib.SMTP_SSL") as ssl_mock:
-            ok = send_email_notification(cfg, self._matched_list(), "Digest", None, "2026-12-10")
+            ok = send_email_notification(cfg, self._matched_list(score=88), "Digest", None, "2026-12-10")
 
         self.assertTrue(ok)
         ssl_mock.assert_not_called()
+        self.assertTrue(subjects[0].startswith("[NEW JOB ALERT]"))
         self.assertIn(("init", "smtp.gmail.com", 587, 30), events)
         self.assertIn(("starttls", True), events)
         self.assertIn(("login", "sender@gmail.com", "abcdefghijklmnop"), events)
@@ -284,6 +387,7 @@ class NotifierTests(unittest.TestCase):
             smtp_email="sender@gmail.com",
             smtp_app_password="abcd efgh ijkl mnop",
             notify_email="dest@gmail.com",
+            min_match_score=75,
         )
         ssl_events = []
 
@@ -314,7 +418,7 @@ class NotifierTests(unittest.TestCase):
                 ssl_events.append(("send_ssl", msg["To"]))
 
         with patch("notifier.smtplib.SMTP", _FailingSMTP), patch("notifier.smtplib.SMTP_SSL", _FakeSMTPSSL):
-            ok = send_email_notification(cfg, self._matched_list(), "Digest", None, "2026-12-10")
+            ok = send_email_notification(cfg, self._matched_list(score=88), "Digest", None, "2026-12-10")
 
         self.assertTrue(ok)
         self.assertEqual(
@@ -331,6 +435,7 @@ class NotifierTests(unittest.TestCase):
             smtp_email="sender@gmail.com",
             smtp_app_password="bad pass",
             notify_email="dest@gmail.com",
+            min_match_score=75,
         )
 
         class _AuthFailSMTP:
@@ -353,7 +458,7 @@ class NotifierTests(unittest.TestCase):
                 raise smtplib.SMTPAuthenticationError(535, b"Username and Password not accepted")
 
         with patch("notifier.smtplib.SMTP", _AuthFailSMTP), patch("notifier.smtplib.SMTP_SSL") as ssl_mock:
-            ok = send_email_notification(cfg, self._matched_list(), "Digest", None, "2026-12-10")
+            ok = send_email_notification(cfg, self._matched_list(score=88), "Digest", None, "2026-12-10")
 
         self.assertFalse(ok)
         ssl_mock.assert_not_called()

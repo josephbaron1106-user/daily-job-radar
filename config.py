@@ -29,18 +29,20 @@ def _parse_int_env(name: str, default: int) -> int:
 
 
 DEFAULT_SEARCH_TERMS = [
+    # Track 1: Java Full Stack
     "Java Full Stack Developer",
-    "Spring Boot Developer",
-    "Junior Software Engineer Java",
-    "React Java Developer",
-    "Full Stack Developer Fresher",
+    "Junior Java Full Stack Developer",
+    "Spring Boot React Developer",
+    "Associate Software Engineer Java",
+    # Track 2: Forward Deployed Engineer
+    "Forward Deployed Engineer",
+    "AI Forward Deployed Engineer",
+    "Forward Deployed Software Engineer",
 ]
 
 DEFAULT_LOCATIONS = [
-    "Chennai, Tamil Nadu, India",
-    "Bengaluru, Karnataka, India",
-    "Hyderabad, Telangana, India",
-    "India",
+    "Chennai",
+    "Bengaluru",
 ]
 
 DEFAULT_SITES = ["indeed", "linkedin", "naukri", "google"]
@@ -59,6 +61,17 @@ DEFAULT_EXCLUDE_TITLE_KEYWORDS = [
     "head of",
     "qa ",
     "manual testing",
+    "tech support",
+    "technical support",
+    "it support",
+    "service desk",
+    "helpdesk",
+    "bpo",
+    "customer support",
+    "application support",
+    "production support",
+    "l1 support",
+    "l2 support",
     "devops",
     "sap ",
     "salesforce",
@@ -89,8 +102,8 @@ class RadarConfig:
     country_indeed: str = "India"
 
     results_per_query: int = 12
-    hours_old: int = 48
-    min_match_score: int = 60
+    hours_old: int = 4
+    min_match_score: int = 75
     max_ai_jobs: int = 25
     ai_batch_size: int = 5
     seen_retention_days: int = 60
@@ -119,8 +132,8 @@ def load_config() -> RadarConfig:
         sites=_parse_csv_env("JOB_SITES", DEFAULT_SITES),
         country_indeed=os.getenv("COUNTRY_INDEED", "India").strip() or "India",
         results_per_query=_parse_int_env("RESULTS_PER_QUERY", 12),
-        hours_old=_parse_int_env("HOURS_OLD", 48),
-        min_match_score=_parse_int_env("MIN_MATCH_SCORE", 60),
+        hours_old=_parse_int_env("HOURS_OLD", 4),
+        min_match_score=_parse_int_env("MIN_MATCH_SCORE", 75),
         max_ai_jobs=_parse_int_env("MAX_AI_JOBS", 25),
         ai_batch_size=_parse_int_env("AI_BATCH_SIZE", 5),
         seen_retention_days=_parse_int_env("SEEN_RETENTION_DAYS", 60),

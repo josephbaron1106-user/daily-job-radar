@@ -60,6 +60,7 @@ def save_seen_jobs(
             "first_seen": updated.get(item.job.job_key, {}).get("first_seen", now_iso),
             "title": item.job.title,
             "company": item.job.company,
+            "track": item.track_badge,
             "score": item.match_score,
             "url": item.job.job_url,
         }
@@ -81,17 +82,18 @@ def format_markdown_digest(
     lines = [
         f"# Daily Job Radar — {run_date}",
         "",
-        f"- **Candidate:** Joseph Baron (Java 21 • Spring Boot • React.js • MySQL • AWS)",
+        "- **Candidate:** Joseph Baron (Track 1: Java 21 / Spring Boot / React | Track 2: AI Forward Deployed Engineer)",
+        "- **Target Cities:** Chennai & Bengaluru (8–10+ LPA, 0–2 yrs)",
         f"- **New Candidates Scraped:** {total_scraped}",
         f"- **Evaluated:** {len(matches)}",
-        f"- **Recommended Matches (>= {min_score}%):** {len(recommended)}",
+        f"- **Strong Alerts (>= {min_score}%):** {len(recommended)}",
         "",
     ]
 
     if not recommended:
         lines.extend(
             [
-                f"No new jobs scored **>= {min_score}%** in this run.",
+                f"No new jobs scored **>= {min_score}%** in this cycle (zero-spam: no alert sent).",
                 "",
             ]
         )
@@ -99,17 +101,22 @@ def format_markdown_digest(
         lines.extend(["## Top Recommended Matches", ""])
         for idx, m in enumerate(recommended, start=1):
             remote_badge = " (Remote)" if m.job.is_remote else ""
-            salary_part = f" | **Salary:** {m.job.salary}" if m.job.salary else ""
+            salary_part = f" | **Posted Salary:** {m.job.salary}" if m.job.salary else ""
             posted_part = f" | **Posted:** {m.job.date_posted}" if m.job.date_posted else ""
+            outreach_lines = "\n".join(
+                f"  > {line}" for line in (m.linkedin_outreach or "").splitlines() if line.strip()
+            )
             lines.extend(
                 [
-                    f"### {idx}. [{m.job.title}]({m.job.job_url}) — {m.job.company}",
-                    f"**Score:** `{m.match_score}/100` ({m.fit_level}) | **Location:** {m.job.location}{remote_badge} | **Source:** `{m.job.site}`{salary_part}{posted_part}",
+                    f"### {idx}. `{m.track_badge}` [{m.job.title}]({m.job.job_url}) — {m.job.company}",
+                    f"**Score:** `{m.match_score}/100` ({m.fit_level}) | **Est. Compensation:** {m.estimated_salary_tier} | **Company Type:** {m.company_type} | **Location:** {m.job.location}{remote_badge} | **Source:** `{m.job.site}`{salary_part}{posted_part}",
                     f"- **Experience Fit:** {m.experience_alignment}",
                     f"- **Matching Skills:** {', '.join(m.matching_skills) if m.matching_skills else 'N/A'}",
                     f"- **Gaps / Learn:** {', '.join(m.missing_skills) if m.missing_skills else 'None major'}",
                     f"- **Why it fits:** {m.reason}",
                     f"- **Application Hook:** {m.tailored_pitch}",
+                    "- **LinkedIn Recruiter Outreach (3-line):**",
+                    outreach_lines or "  > N/A",
                     "",
                 ]
             )
@@ -119,16 +126,17 @@ def format_markdown_digest(
             [
                 "## Lower-Scoring Evaluated Jobs",
                 "",
-                "| Score | Title | Company | Location | Source | Link |",
-                "| ---: | --- | --- | --- | --- | --- |",
+                "| Score | Track | Title | Company | Est. Tier | Location | Link |",
+                "| ---: | --- | --- | --- | --- | --- | --- |",
             ]
         )
         for m in other[:15]:
             title_clean = m.job.title.replace("|", "/")
             company_clean = m.job.company.replace("|", "/")
             loc_clean = m.job.location.replace("|", "/")
+            tier_clean = m.estimated_salary_tier.replace("|", "/")
             lines.append(
-                f"| {m.match_score} | {title_clean} | {company_clean} | {loc_clean} | {m.job.site} | [Apply]({m.job.job_url}) |"
+                f"| {m.match_score} | `{m.track_badge}` | {title_clean} | {company_clean} | {tier_clean} | {loc_clean} | [Apply]({m.job.job_url}) |"
             )
         lines.append("")
 

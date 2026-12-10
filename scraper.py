@@ -16,19 +16,32 @@ from config import RadarConfig
 
 logger = logging.getLogger(__name__)
 
-# Matches explicit high minimum-experience floors such as "4+ years", "5-8 yrs",
-# or "minimum 4 years", while avoiding false positives on ranges like "0-5 years".
+# Reject roles requiring 3+ years of mandatory experience (e.g. "3+ years",
+# "3-5 years", "minimum 3 years"), while allowing entry ranges like "0-3 years".
 HIGH_MIN_EXP_PATTERN = re.compile(
-    r"(?:\b(?:min(?:imum)?\.?\s+)?([4-9]|1[0-9])\s*(?:\+|to|-|–)\s*(?:[4-9]|1[0-9])?\s*(?:years?|yrs?)\b"
-    r"|\b([4-9]|1[0-9])\+\s*(?:years?|yrs?)\b)",
+    r"(?:\b(?:min(?:imum)?\.?\s+)?([3-9]|1[0-9])\s*(?:\+|to|-|–)\s*(?:[3-9]|1[0-9])?\s*(?:years?|yrs?)\b"
+    r"|\b([3-9]|1[0-9])\+\s*(?:years?|yrs?)\b)",
     re.IGNORECASE,
 )
 
+LOW_PAY_SUPPORT_PATTERN = re.compile(
+    r"\b(?:l1\s+support|l2\s+support|service\s+desk|help\s*desk|technical\s+support\s+engineer|voice\s+process|bpo|rotational\s+shifts?)\b",
+    re.IGNORECASE,
+)
+
+CITY_ALIASES: dict[str, tuple[str, ...]] = {
+    "chennai": ("chennai",),
+    "bengaluru": ("bengaluru", "bangalore"),
+    "bangalore": ("bengaluru", "bangalore"),
+}
+
 TECH_BOOST_KEYWORDS: dict[str, int] = {
+    # Track 1: Java Full Stack
     "java": 12,
     "spring boot": 14,
     "spring": 8,
     "react": 12,
+    "typescript": 10,
     "full stack": 10,
     "fullstack": 10,
     "mysql": 8,
@@ -37,18 +50,30 @@ TECH_BOOST_KEYWORDS: dict[str, int] = {
     "restful": 7,
     "hibernate": 7,
     "jpa": 7,
-    "aws": 5,
-    "docker": 4,
+    "aws": 6,
     "javascript": 6,
-    "fresher": 12,
-    "entry level": 12,
-    "entry-level": 12,
+    # Track 2: Forward Deployed Engineer
+    "forward deployed": 18,
+    "ai agent": 12,
+    "llm": 12,
+    "generative ai": 10,
+    "prototype": 8,
+    "prototyping": 8,
+    "docker": 6,
+    "client-facing": 6,
+    "customer facing": 6,
+    # Entry-level & high-signal company markers
+    "fresher": 10,
+    "entry level": 10,
+    "entry-level": 10,
     "junior": 10,
     "associate": 8,
     "graduate": 10,
     "2026": 10,
-    "trainee": 8,
-    "intern": 6,
+    "0-2 years": 10,
+    "0-1 year": 10,
+    "startup": 6,
+    "product": 5,
 }
 
 TRACKING_QUERY_PARAMS = {
@@ -147,13 +172,38 @@ def _format_salary(row: dict[str, Any]) -> str:
 
 
 def has_high_experience_requirement(text: str) -> bool:
-    """Return True when the text explicitly requires 4+ years minimum experience."""
+    """Return True when the text explicitly requires 3+ years minimum experience."""
     if not text:
         return False
-    # Allow explicit fresher/entry ranges like "0-5 years" or "1-4 years"
-    if re.search(r"\b[01]\s*(?:to|-|–)\s*[4-6]\s*(?:years?|yrs?)\b", text, re.IGNORECASE):
-        return False
+    # Allow explicit entry ranges starting at 0 or 1 (e.g., "0-3 years", "1-3 years")
+    if re.search(r"\b[01]\s*(?:to|-|–)\s*[3-5]\s*(?:years?|yrs?)\b", text, re.IGNORECASE):
+        if not re.search(r"\b(?:[3-9]|1[0-9])\+\s*(?:years?|yrs?)\b", text, re.IGNORECASE):
+            return False
     return bool(HIGH_MIN_EXP_PATTERN.search(text))
+
+
+def is_allowed_location(job_location: str, configured_locations: list[str]) -> bool:
+    """Ensure job location aligns with strictly configured cities (Chennai / Bengaluru)."""
+    loc_lower = (job_location or "").lower().strip()
+    if not loc_lower:
+        return True
+
+    allowed_tokens: set[str] = set()
+    for target in configured_locations:
+        t = target.lower().strip()
+        if t in {"india", "remote"}:
+            return True
+        matched_city = False
+        for key, aliases in CITY_ALIASES.items():
+            if key in t:
+                allowed_tokens.update(aliases)
+                matched_city = True
+        if not matched_city and t:
+            allowed_tokens.add(t.split(",")[0].strip())
+
+    if not allowed_tokens:
+        return True
+    return any(token in loc_lower for token in allowed_tokens)
 
 
 def compute_pre_score(title: str, description: str) -> int:
@@ -174,6 +224,7 @@ def filter_and_normalize_jobs(
     config: RadarConfig,
     seen_keys: set[str] | None = None,
     search_term: str = "",
+    fallback_location: str = "",
 ) -> list[JobPosting]:
     """Normalize a raw JobSpy DataFrame, filter out mismatches, and deduplicate."""
     if df is None or df.empty:
@@ -194,10 +245,16 @@ def filter_and_normalize_jobs(
             continue
 
         company = _safe_str(row.get("company")) or "Unknown Company"
-        location = _safe_str(row.get("location")) or "India"
-        description = _safe_str(row.get("description"))
+        location = _safe_str(row.get("location")) or fallback_location or "Unknown"
+        if not is_allowed_location(location, config.locations):
+            continue
 
-        if has_high_experience_requirement(f"{title}\n{description[:1500]}"):
+        description = _safe_str(row.get("description"))
+        snippet = f"{title}\n{description[:1800]}"
+
+        if has_high_experience_requirement(snippet):
+            continue
+        if LOW_PAY_SUPPORT_PATTERN.search(snippet):
             continue
 
         key = build_job_key(job_url, title, company, location)
@@ -249,7 +306,7 @@ def scrape_all_jobs(
 
     for term in config.search_terms:
         for location in config.locations:
-            logger.info("Scraping '%s' in '%s' across %s...", term, location, config.sites)
+            logger.info("Scraping '%s' in '%s' across %s (hours_old=%d)...", term, location, config.sites, hours_old)
             try:
                 df = scrape_jobs(
                     site_name=config.sites,
@@ -276,6 +333,7 @@ def scrape_all_jobs(
                 config=config,
                 seen_keys=local_seen,
                 search_term=term,
+                fallback_location=location,
             )
             for item in batch:
                 local_seen.add(item.job_key)

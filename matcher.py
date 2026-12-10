@@ -9,9 +9,12 @@ from dataclasses import dataclass
 from typing import Any
 
 from config import RadarConfig
-from scraper import JobPosting
+from scraper import JobPosting, has_high_experience_requirement
 
 logger = logging.getLogger(__name__)
+
+TRACK_JAVA = "TRACK 1: JAVA FULL STACK"
+TRACK_FDE = "TRACK 2: FDE"
 
 CANDIDATE_CORE_SKILLS = [
     "Java",
@@ -21,6 +24,7 @@ CANDIDATE_CORE_SKILLS = [
     "Spring Data JPA",
     "Hibernate",
     "React.js",
+    "TypeScript",
     "JavaScript",
     "REST API",
     "MySQL",
@@ -31,8 +35,37 @@ CANDIDATE_CORE_SKILLS = [
     "Git",
     "Maven",
     "Postman",
-    "Razorpay",
+    "LLM",
+    "AI Agent",
 ]
+
+FDE_INDICATORS = (
+    "forward deployed",
+    "fde",
+    "llm",
+    "ai agent",
+    "generative ai",
+    "prototype",
+    "prototyping",
+    "client-facing",
+    "customer-facing",
+    "solutions engineer",
+)
+
+LOW_PAY_SUPPORT_TERMS = (
+    "l1 support",
+    "l2 support",
+    "service desk",
+    "helpdesk",
+    "tech support",
+    "technical support",
+    "application support",
+    "production support",
+    "bpo",
+    "3 lpa",
+    "3.5 lpa",
+    "4 lpa",
+)
 
 GEMINI_RESPONSE_SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -43,11 +76,17 @@ GEMINI_RESPONSE_SCHEMA: dict[str, Any] = {
                 "type": "object",
                 "properties": {
                     "job_key": {"type": "string"},
+                    "track": {
+                        "type": "string",
+                        "enum": [TRACK_JAVA, TRACK_FDE],
+                    },
                     "match_score": {"type": "integer"},
                     "fit_level": {
                         "type": "string",
                         "enum": ["Strong Fit", "Good Fit", "Partial Fit", "Low Fit"],
                     },
+                    "estimated_salary_tier": {"type": "string"},
+                    "company_type": {"type": "string"},
                     "experience_alignment": {"type": "string"},
                     "matching_skills": {
                         "type": "array",
@@ -59,16 +98,21 @@ GEMINI_RESPONSE_SCHEMA: dict[str, Any] = {
                     },
                     "reason": {"type": "string"},
                     "tailored_pitch": {"type": "string"},
+                    "linkedin_outreach": {"type": "string"},
                 },
                 "required": [
                     "job_key",
+                    "track",
                     "match_score",
                     "fit_level",
+                    "estimated_salary_tier",
+                    "company_type",
                     "experience_alignment",
                     "matching_skills",
                     "missing_skills",
                     "reason",
                     "tailored_pitch",
+                    "linkedin_outreach",
                 ],
             },
         }
@@ -79,7 +123,7 @@ GEMINI_RESPONSE_SCHEMA: dict[str, Any] = {
 
 @dataclass
 class MatchedJob:
-    """A job posting enriched with match scoring and application advice."""
+    """A job posting enriched with match scoring, track label, and outreach advice."""
 
     job: JobPosting
     match_score: int
@@ -89,13 +133,24 @@ class MatchedJob:
     missing_skills: list[str]
     reason: str
     tailored_pitch: str
+    track: str = TRACK_JAVA
+    estimated_salary_tier: str = "8-10+ LPA (Estimated)"
+    company_type: str = "Product / Tech"
+    linkedin_outreach: str = ""
     scored_by: str = "gemini"
+
+    @property
+    def track_badge(self) -> str:
+        return f"[{self.track}]"
 
     def to_flat_dict(self) -> dict[str, Any]:
         return {
             "job_key": self.job.job_key,
+            "track": self.track_badge,
             "match_score": self.match_score,
             "fit_level": self.fit_level,
+            "estimated_salary_tier": self.estimated_salary_tier,
+            "company_type": self.company_type,
             "title": self.job.title,
             "company": self.job.company,
             "location": self.job.location,
@@ -108,43 +163,98 @@ class MatchedJob:
             "missing_skills": ", ".join(self.missing_skills),
             "reason": self.reason,
             "tailored_pitch": self.tailored_pitch,
+            "linkedin_outreach": self.linkedin_outreach,
             "scored_by": self.scored_by,
             "job_url": self.job.job_url,
             "search_term": self.job.search_term,
         }
 
 
+def _detect_track(job: JobPosting) -> str:
+    text = f"{job.title}\n{job.search_term}\n{job.description}".lower()
+    if any(ind in text for ind in FDE_INDICATORS):
+        return TRACK_FDE
+    return TRACK_JAVA
+
+
+def _default_outreach(job: JobPosting, track: str) -> str:
+    if track == TRACK_FDE:
+        return (
+            f"Hi [Recruiter Name], I saw the {job.title} opening at {job.company} in {job.location} and would love to be considered.\n"
+            "I built an AI Question Generator (React + Java REST APIs on AWS CloudFront) and a payment-enabled e-commerce platform (Flowra) during my 2026 internships.\n"
+            "I enjoy rapid full-stack prototyping and shipping AI-driven features to users—happy to share my resume and live demos!"
+        )
+    return (
+        f"Hi [Recruiter Name], I noticed the {job.title} role at {job.company} in {job.location} and am very interested.\n"
+        "I have hands-on internship experience building Java 21 / Spring Boot REST APIs, normalized MySQL schemas, and React.js frontends deployed on AWS CloudFront and Vercel.\n"
+        "Would love to connect and share my portfolio (Flowra e-commerce + Java full-stack projects) for an entry-level interview!"
+    )
+
+
 def heuristic_evaluate_job(job: JobPosting) -> MatchedJob:
-    """Score a job locally without AI using resume skill overlap."""
+    """Score a job locally without AI using Track 1/Track 2 heuristics."""
     text = f"{job.title}\n{job.description}".lower()
+    track = _detect_track(job)
     matched = [skill for skill in CANDIDATE_CORE_SKILLS if skill.lower().replace(".js", "") in text]
 
-    # Blend pre_score with skill count for a stable 0-100 heuristic score
-    score = min(100, max(15, int(job.pre_score * 0.65) + len(matched) * 6))
-    if score >= 80:
+    if has_high_experience_requirement(f"{job.title}\n{job.description[:1500]}") or any(
+        term in text for term in LOW_PAY_SUPPORT_TERMS
+    ):
+        return MatchedJob(
+            job=job,
+            track=track,
+            match_score=35,
+            fit_level="Low Fit",
+            estimated_salary_tier="Rejected (<8 LPA support or 3+ YoE)",
+            company_type="Filtered Out",
+            experience_alignment="Requires 3+ years or falls into low-paying support/service tier",
+            matching_skills=matched[:6],
+            missing_skills=[],
+            reason="Filtered out by 3+ years experience or support-role guard.",
+            tailored_pitch="Skip this role; focus on 8-10+ LPA builder roles.",
+            linkedin_outreach=_default_outreach(job, track),
+            scored_by="heuristic",
+        )
+
+    score = min(100, max(20, int(job.pre_score * 0.68) + len(matched) * 6))
+    if score >= 82:
         fit_level = "Strong Fit"
-    elif score >= 65:
+    elif score >= 75:
         fit_level = "Good Fit"
-    elif score >= 45:
+    elif score >= 55:
         fit_level = "Partial Fit"
     else:
         fit_level = "Low Fit"
 
+    is_startup_or_gcc = any(
+        w in text for w in ("startup", "ai", "saas", "fintech", "product", "gcc", "global capability")
+    )
+    company_type = "Product Startup / GCC (Estimated)" if is_startup_or_gcc else "Tech / Engineering"
+    salary_tier = (
+        "8-12 LPA (Estimated)"
+        if (score >= 75 and is_startup_or_gcc)
+        else ("8-10 LPA (Estimated)" if score >= 75 else "Unverified / Below target tier")
+    )
+
     return MatchedJob(
         job=job,
+        track=track,
         match_score=score,
         fit_level=fit_level,
-        experience_alignment="Keyword-estimated (run with GEMINI_API_KEY for deep evaluation)",
+        estimated_salary_tier=salary_tier,
+        company_type=company_type,
+        experience_alignment="Keyword-estimated 0-2 yrs fit (run with GEMINI_API_KEY for deep evaluation)",
         matching_skills=matched[:8],
-        missing_skills=[],
+        missing_skills=["TypeScript"] if track == TRACK_JAVA and "typescript" not in text else [],
         reason=(
-            f"Matched {len(matched)} core skills from your resume "
-            f"({', '.join(matched[:4]) if matched else 'general software engineering'})."
+            f"Matched {len(matched)} core skills for {track} "
+            f"({', '.join(matched[:4]) if matched else 'software engineering'})."
         ),
         tailored_pitch=(
-            "Highlight your Java 21 / Spring Boot / React.js full-stack internships "
-            "and Flowra e-commerce platform with MySQL and Razorpay."
+            "Highlight your Java 21 / Spring Boot / React.js internships, Flowra e-commerce platform, "
+            "and AI Question Generator deployed on AWS CloudFront."
         ),
+        linkedin_outreach=_default_outreach(job, track),
         scored_by="heuristic",
     )
 
@@ -158,19 +268,32 @@ def _build_batch_prompt(resume_text: str, jobs: list[JobPosting]) -> str:
             "location": job.location,
             "is_remote": job.is_remote,
             "salary": job.salary,
+            "search_term": job.search_term,
             "description": job.description[:2200] if job.description else "(No description provided)",
         }
         for job in jobs
     ]
 
     return (
-        "You are an expert technical recruiter and career coach.\n"
-        "Evaluate how well each job posting fits the candidate resume below.\n\n"
-        "Candidate Profile Context:\n"
-        "- 2026 B.Sc. IT graduate with hands-on Java 21, Spring Boot, React.js, REST API, MySQL, and AWS CloudFront internship experience.\n"
-        "- Target roles: Fresher / Entry-Level / Junior (0-2 years experience) Full Stack, Java Backend, or React+Java Developer.\n"
-        "- Penalize jobs that strictly require 3+ years of full-time production experience or completely unrelated stacks (e.g., PHP, .NET, SAP, pure manual QA).\n"
-        "- Reward jobs aligning with Java, Spring Boot, React.js, REST APIs, MySQL, AWS, or fresher/graduate hiring.\n\n"
+        "You are a ruthless, high-precision technical recruiter and career strategist for a 2026 B.Sc. IT graduate in India.\n"
+        "Evaluate each job posting strictly against TWO target tracks in Chennai and Bengaluru:\n\n"
+        "1. TRACK 1: JAVA FULL STACK\n"
+        "   - Core stack: Java 21, Spring Boot, React.js, TypeScript/JavaScript, REST APIs, MySQL, AWS.\n"
+        "2. TRACK 2: FDE (Forward Deployed Engineer)\n"
+        "   - Core stack: Rapid full-stack prototyping, AI/LLM agent integration, Docker/AWS deployment, client-facing technical engineering.\n\n"
+        "STRICT FILTERING & SCORING RULES (8-10+ LPA & Entry-Level Precision):\n"
+        "- REJECT (score <= 40, fit_level='Low Fit'):\n"
+        "  * Any role requiring 3+ years of mandatory full-time experience.\n"
+        "  * Any low-paying IT support, helpdesk, L1/L2 production support, BPO, QA manual testing, or mass-hiring service-desk role likely below 8 LPA.\n"
+        "  * Any role clearly located outside Chennai or Bengaluru.\n"
+        "- PRIORITIZE (score 75-98, fit_level='Strong Fit' or 'Good Fit'):\n"
+        "  * Product startups, AI-native startups, and Global Capability Centers (GCCs) in Chennai and Bengaluru likely offering 8 to 10+ LPA for entry-level/junior builders (0-2 years).\n"
+        "  * Roles matching Track 1 or Track 2 where the candidate's internships (Java/Spring Boot/React/MySQL, Flowra Razorpay e-commerce, AI Question Generator on AWS CloudFront) directly transfer.\n\n"
+        "OUTPUT REQUIREMENTS PER JOB:\n"
+        "- track: Choose exactly 'TRACK 1: JAVA FULL STACK' or 'TRACK 2: FDE'.\n"
+        "- estimated_salary_tier: Concise estimate e.g. '8-12 LPA (Product Startup)', '10-14 LPA (GCC)', or '<8 LPA (Rejected)'.\n"
+        "- company_type: e.g. 'AI-Native Startup', 'Product Startup', 'GCC', or 'IT Services'.\n"
+        "- linkedin_outreach: Write a crisp, ready-to-send 3-line LinkedIn recruiter outreach message (exactly 3 short lines separated by newlines) referencing the specific company, role, and Joseph's most relevant project/internship.\n\n"
         f"CANDIDATE RESUME:\n{resume_text}\n\n"
         f"JOB POSTINGS TO EVALUATE:\n{json.dumps(payload, ensure_ascii=False)}"
     )
@@ -271,16 +394,25 @@ def match_jobs(
 
             raw_score = int(item.get("match_score", 0))
             clamped_score = max(0, min(100, raw_score))
+            track_val = str(item.get("track", "")).strip()
+            if track_val not in {TRACK_JAVA, TRACK_FDE}:
+                track_val = _detect_track(job)
+
+            outreach = str(item.get("linkedin_outreach", "")).strip() or _default_outreach(job, track_val)
             matched_results.append(
                 MatchedJob(
                     job=job,
+                    track=track_val,
                     match_score=clamped_score,
                     fit_level=str(item.get("fit_level", "Partial Fit")),
+                    estimated_salary_tier=str(item.get("estimated_salary_tier", "8-10+ LPA")),
+                    company_type=str(item.get("company_type", "Product / Startup")),
                     experience_alignment=str(item.get("experience_alignment", "")),
                     matching_skills=[str(s) for s in item.get("matching_skills", [])],
                     missing_skills=[str(s) for s in item.get("missing_skills", [])],
                     reason=str(item.get("reason", "")),
                     tailored_pitch=str(item.get("tailored_pitch", "")),
+                    linkedin_outreach=outreach,
                     scored_by=config.gemini_model,
                 )
             )
