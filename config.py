@@ -47,7 +47,7 @@ DEFAULT_LOCATIONS = [
     "Chennai",
 ]
 
-DEFAULT_SITES = ["indeed", "naukri"]
+DEFAULT_SITES = ["indeed", "naukri", "linkedin", "glassdoor"]
 DEFAULT_FALLBACK_SITES: list[str] = []
 
 DEFAULT_EXCLUDE_TITLE_KEYWORDS = [

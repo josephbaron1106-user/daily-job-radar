@@ -2,8 +2,8 @@ name: Daily Job Radar
 
 on:
   schedule:
-    # Runs every 15 minutes from 8:30 AM to 9:15 PM IST (03:00 to 15:45 UTC)
-    - cron: "*/15 3-15 * * *"
+    # Runs every 30 minutes from 8:30 AM to 9:00 PM IST (03:00 to 15:30 UTC)
+    - cron: "*/30 3-15 * * *"
   workflow_dispatch:
     inputs:
       hours_old:
