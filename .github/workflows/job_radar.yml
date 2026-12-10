@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       hours_old:
-        description: "Lookback window in hours (default: 2)"
+        description: "Lookback window in hours (default: 4)"
         required: false
-        default: "2"
+        default: "4"
       skip_ai:
         description: "Skip Gemini API and use local keyword scoring"
         required: false
@@ -48,7 +48,7 @@ jobs:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          HOURS_OLD: ${{ github.event.inputs.hours_old || '2' }}
+          HOURS_OLD: ${{ github.event.inputs.hours_old || '4' }}
         run: |
           if [ "${{ github.event.inputs.skip_ai }}" = "true" ]; then
             python main.py --skip-ai

@@ -13,6 +13,7 @@ from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
 import pandas as pd
 
+from ats_scraper import fetch_all_ats_and_remote_jobs
 from config import RadarConfig
 
 logger = logging.getLogger(__name__)
@@ -55,6 +56,14 @@ TECH_BOOST_KEYWORDS: dict[str, int] = {
     "javascript": 6,
     # Track 2: Forward Deployed Engineer
     "forward deployed": 18,
+    "solutions engineer": 12,
+    "implementation engineer": 12,
+    "integration engineer": 12,
+    "api integration": 10,
+    "postman": 8,
+    "cors": 6,
+    "cloudfront": 8,
+    "razorpay": 6,
     "ai agent": 12,
     "llm": 12,
     "generative ai": 10,
@@ -237,7 +246,8 @@ def filter_and_normalize_jobs(
 
     for row in df.to_dict(orient="records"):
         title = _safe_str(row.get("title"))
-        job_url = canonicalize_url(_safe_str(row.get("job_url")) or _safe_str(row.get("job_url_direct")))
+        # Prefer direct company career page URL whenever JobSpy provides it.
+        job_url = canonicalize_url(_safe_str(row.get("job_url_direct")) or _safe_str(row.get("job_url")))
         if not title or not job_url:
             continue
 
@@ -346,13 +356,71 @@ def _scrape_sites_resilient(
     return frames
 
 
+def _normalize_ats_records(
+    records: list[dict[str, str]],
+    config: RadarConfig,
+    seen_keys: set[str],
+    seen_title_company: set[tuple[str, str]],
+) -> list[JobPosting]:
+    """Filter and normalize unified ATS/remote records into JobPosting objects."""
+    exclude_keywords = [kw.lower() for kw in config.exclude_title_keywords]
+    results: list[JobPosting] = []
+
+    for rec in records:
+        title = (rec.get("title") or "").strip()
+        apply_url = canonicalize_url(rec.get("apply_url") or "")
+        if not title or not apply_url:
+            continue
+
+        title_lower = title.lower()
+        if any(bad in title_lower for bad in exclude_keywords):
+            continue
+
+        company = (rec.get("company") or "").strip() or "Unknown Company"
+        location = (rec.get("location") or "").strip() or "India"
+        description = (rec.get("description") or "").strip()
+        snippet = f"{title}\n{description[:1800]}"
+
+        if has_high_experience_requirement(snippet):
+            continue
+        if LOW_PAY_SUPPORT_PATTERN.search(snippet):
+            continue
+
+        key = build_job_key(apply_url, title, company, location)
+        tc_key = (title_lower, company.lower())
+        if key in seen_keys or tc_key in seen_title_company:
+            continue
+
+        seen_keys.add(key)
+        seen_title_company.add(tc_key)
+
+        is_remote = "remote" in location.lower()
+        results.append(
+            JobPosting(
+                job_key=key,
+                title=title,
+                company=company,
+                location=location,
+                site=(rec.get("source_portal") or "ats").strip(),
+                job_url=apply_url,
+                date_posted=(rec.get("posted_at") or "").strip(),
+                is_remote=is_remote,
+                salary="",
+                description=description[:4000],
+                search_term=rec.get("source_portal") or "ats",
+                pre_score=compute_pre_score(title, description),
+            )
+        )
+    return results
+
+
 def scrape_all_jobs(
     config: RadarConfig,
     seen_keys: set[str] | None = None,
     hours_old_override: int | None = None,
     results_per_query_override: int | None = None,
 ) -> list[JobPosting]:
-    """Scrape configured job boards and return deduplicated, pre-ranked postings."""
+    """Scrape direct ATS career boards + JobSpy boards and return deduplicated postings."""
     from jobspy import scrape_jobs
 
     hours_old = hours_old_override if hours_old_override is not None else config.hours_old
@@ -363,8 +431,26 @@ def scrape_all_jobs(
     )
 
     local_seen = set(seen_keys or set())
+    seen_title_company: set[tuple[str, str]] = set()
     collected: list[JobPosting] = []
 
+    # 1. Direct ATS career boards (Greenhouse, Lever, Ashby) + Arbeitnow / Remotive
+    if config.enable_ats_boards:
+        logger.info("Fetching direct ATS career boards and remote JSON feeds...")
+        try:
+            ats_raw = fetch_all_ats_and_remote_jobs()
+            ats_postings = _normalize_ats_records(
+                ats_raw,
+                config=config,
+                seen_keys=local_seen,
+                seen_title_company=seen_title_company,
+            )
+            collected.extend(ats_postings)
+            logger.info("Collected %d new ATS/remote candidate jobs.", len(ats_postings))
+        except Exception as exc:
+            logger.warning("ATS/remote scraping skipped due to error: %s", exc)
+
+    # 2. JobSpy portals (Indeed, Naukri, LinkedIn, Google, Glassdoor)
     for term in config.search_terms:
         for location in config.locations:
             logger.info(
@@ -394,10 +480,14 @@ def scrape_all_jobs(
                     fallback_location=location,
                 )
                 for item in new_items:
+                    tc_key = (item.title.lower(), item.company.lower())
+                    if item.job_key in local_seen or tc_key in seen_title_company:
+                        continue
                     local_seen.add(item.job_key)
-                batch.extend(new_items)
+                    seen_title_company.add(tc_key)
+                    batch.append(item)
 
-            # Optional graceful fallback (e.g. LinkedIn) only when primary boards yield 0 new hits
+            # Optional graceful fallback (if configured separately) when primary boards yield 0 hits
             if not batch and config.fallback_sites:
                 fallback_sites = [s for s in config.fallback_sites if s not in config.sites]
                 if fallback_sites:
@@ -425,8 +515,12 @@ def scrape_all_jobs(
                             fallback_location=location,
                         )
                         for item in new_items:
+                            tc_key = (item.title.lower(), item.company.lower())
+                            if item.job_key in local_seen or tc_key in seen_title_company:
+                                continue
                             local_seen.add(item.job_key)
-                        batch.extend(new_items)
+                            seen_title_company.add(tc_key)
+                            batch.append(item)
 
             collected.extend(batch)
             logger.info("Found %d new candidate jobs for '%s' (%s).", len(batch), term, location)

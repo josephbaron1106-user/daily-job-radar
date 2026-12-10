@@ -34,6 +34,26 @@ def write_github_summary(digest_md: str) -> bool:
         return False
 
 
+SOURCE_PORTAL_LABELS: dict[str, str] = {
+    "naukri": "Naukri",
+    "indeed": "Indeed",
+    "glassdoor": "Glassdoor",
+    "linkedin": "LinkedIn",
+    "google": "Google Jobs",
+    "greenhouse": "Company Career Page (Greenhouse)",
+    "lever": "Company Career Page (Lever)",
+    "ashby": "Company Career Page (Ashby)",
+    "arbeitnow": "Arbeitnow",
+    "remotive": "Remotive",
+}
+
+
+def format_source_portal_label(site: str) -> str:
+    """Return a clean human-readable source portal badge label."""
+    key = (site or "").strip().lower()
+    return SOURCE_PORTAL_LABELS.get(key, key.title() if key else "Company Career Page")
+
+
 def _build_html_email(matches: list[MatchedJob], min_score: int, run_date: str) -> str:
     recommended = [m for m in matches if m.match_score >= min_score]
     if not recommended:
@@ -46,30 +66,43 @@ def _build_html_email(matches: list[MatchedJob], min_score: int, run_date: str) 
     for idx, m in enumerate(recommended, start=1):
         skills = ", ".join(m.matching_skills) or "N/A"
         outreach = html.escape(m.linkedin_outreach or "").replace("\n", "<br>")
+        portal_label = format_source_portal_label(m.job.site)
+        safe_url = html.escape(m.job.job_url)
         cards.append(
             f"""
-            <div style="border:1px solid #e2e8f0;border-radius:8px;padding:14px;margin-bottom:14px;">
-              <div style="margin-bottom:6px;">
-                <span style="display:inline-block;background:#0f172a;color:#ffffff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:4px;">
+            <div style="border:1px solid #cbd5e1;border-radius:10px;padding:16px;margin-bottom:16px;background:#ffffff;">
+              <div style="margin-bottom:8px;">
+                <span style="display:inline-block;background:#e0f2fe;color:#0369a1;font-size:12px;font-weight:700;padding:3px 9px;border-radius:4px;">
+                  {html.escape(portal_label)}
+                </span>
+                <span style="display:inline-block;background:#0f172a;color:#ffffff;font-size:12px;font-weight:700;padding:3px 9px;border-radius:4px;margin-left:6px;">
                   {html.escape(m.track_badge)}
                 </span>
-                <span style="display:inline-block;background:#dcfce7;color:#166534;font-size:12px;font-weight:700;padding:2px 8px;border-radius:4px;margin-left:6px;">
+                <span style="display:inline-block;background:#dcfce7;color:#166534;font-size:12px;font-weight:700;padding:3px 9px;border-radius:4px;margin-left:6px;">
                   {html.escape(m.estimated_salary_tier)}
                 </span>
               </div>
-              <h3 style="margin:4px 0 6px 0;">
-                {idx}. <a href="{html.escape(m.job.job_url)}">{html.escape(m.job.title)}</a>
+              <h3 style="margin:4px 0 6px 0;font-size:18px;">
+                {idx}. <a href="{safe_url}" style="color:#0f172a;text-decoration:none;">{html.escape(m.job.title)}</a>
                 — {html.escape(m.job.company)}
               </h3>
               <p style="margin:0 0 8px 0;color:#475569;font-size:14px;">
                 <strong>Score:</strong> {m.match_score}/100 ({html.escape(m.fit_level)}) |
                 <strong>Type:</strong> {html.escape(m.company_type)} |
-                <strong>Location:</strong> {html.escape(m.job.location)} |
-                <strong>Source:</strong> {html.escape(m.job.site)}
+                <strong>Location:</strong> {html.escape(m.job.location)}
               </p>
               <p style="margin:0 0 6px 0;font-size:14px;"><strong>Matching Skills:</strong> {html.escape(skills)}</p>
               <p style="margin:0 0 6px 0;font-size:14px;"><strong>Why it fits:</strong> {html.escape(m.reason)}</p>
-              <p style="margin:0 0 8px 0;font-size:14px;"><strong>Application Hook:</strong> {html.escape(m.tailored_pitch)}</p>
+              <p style="margin:0 0 10px 0;font-size:14px;"><strong>Application Hook:</strong> {html.escape(m.tailored_pitch)}</p>
+              <div style="margin:12px 0;">
+                <a href="{safe_url}" target="_blank" rel="noopener noreferrer"
+                   style="display:inline-block;background:#2563eb;color:#ffffff;font-size:14px;font-weight:700;padding:10px 18px;border-radius:6px;text-decoration:none;">
+                  Apply Now &rarr;
+                </a>
+                <div style="margin-top:6px;font-size:12px;color:#475569;word-break:break-all;">
+                  <a href="{safe_url}" style="color:#2563eb;">{safe_url}</a>
+                </div>
+              </div>
               <div style="background:#f8fafc;border-left:3px solid #2563eb;padding:8px 10px;font-size:13px;">
                 <strong>LinkedIn Recruiter Outreach (3-line):</strong><br>
                 {outreach}
@@ -81,7 +114,7 @@ def _build_html_email(matches: list[MatchedJob], min_score: int, run_date: str) 
     return (
         f"<h2>[NEW JOB ALERT] Daily Job Radar — {html.escape(run_date)}</h2>"
         f"<p>Found <strong>{len(recommended)}</strong> new high-fit match(es) "
-        f"(score &gt;= {min_score}% in Chennai / Bengaluru):</p>"
+        f"(score &gt;= {min_score}% in Chennai / Bengaluru / India-Remote):</p>"
         + "\n".join(cards)
     )
 

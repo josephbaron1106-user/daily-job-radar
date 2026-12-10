@@ -110,6 +110,7 @@ def format_markdown_digest(
                 [
                     f"### {idx}. `{m.track_badge}` [{m.job.title}]({m.job.job_url}) — {m.job.company}",
                     f"**Score:** `{m.match_score}/100` ({m.fit_level}) | **Est. Compensation:** {m.estimated_salary_tier} | **Company Type:** {m.company_type} | **Location:** {m.job.location}{remote_badge} | **Source:** `{m.job.site}`{salary_part}{posted_part}",
+                    f"- **Apply Link:** {m.job.job_url}",
                     f"- **Experience Fit:** {m.experience_alignment}",
                     f"- **Matching Skills:** {', '.join(m.matching_skills) if m.matching_skills else 'N/A'}",
                     f"- **Gaps / Learn:** {', '.join(m.missing_skills) if m.missing_skills else 'None major'}",

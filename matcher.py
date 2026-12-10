@@ -35,6 +35,10 @@ CANDIDATE_CORE_SKILLS = [
     "Git",
     "Maven",
     "Postman",
+    "CORS",
+    "CloudFront",
+    "Razorpay",
+    "DNS",
     "LLM",
     "AI Agent",
 ]
@@ -42,6 +46,12 @@ CANDIDATE_CORE_SKILLS = [
 FDE_INDICATORS = (
     "forward deployed",
     "fde",
+    "solutions engineer",
+    "implementation engineer",
+    "integration engineer",
+    "api integration",
+    "third-party api",
+    "troubleshooting",
     "llm",
     "ai agent",
     "generative ai",
@@ -49,7 +59,6 @@ FDE_INDICATORS = (
     "prototyping",
     "client-facing",
     "customer-facing",
-    "solutions engineer",
 )
 
 LOW_PAY_SUPPORT_TERMS = (
@@ -180,9 +189,9 @@ def _detect_track(job: JobPosting) -> str:
 def _default_outreach(job: JobPosting, track: str) -> str:
     if track == TRACK_FDE:
         return (
-            f"Hi [Recruiter Name], I saw the {job.title} opening at {job.company} in {job.location} and would love to be considered.\n"
-            "I built an AI Question Generator (React + Java REST APIs on AWS CloudFront) and a payment-enabled e-commerce platform (Flowra) during my 2026 internships.\n"
-            "I enjoy rapid full-stack prototyping and shipping AI-driven features to users—happy to share my resume and live demos!"
+            f"Hi [Recruiter Name], I saw the {job.title} opening at {job.company} in {job.location} and would love to connect.\n"
+            "I have hands-on internship experience integrating REST/third-party APIs (Razorpay), testing payloads in Postman, resolving live CORS/DNS issues, and deploying on AWS CloudFront.\n"
+            "Happy to share my resume and live deployments (Flowra & AI Question Generator) for an entry-level FDE/Integration interview!"
         )
     return (
         f"Hi [Recruiter Name], I noticed the {job.title} role at {job.company} in {job.location} and am very interested.\n"
@@ -276,19 +285,19 @@ def _build_batch_prompt(resume_text: str, jobs: list[JobPosting]) -> str:
 
     return (
         "You are a ruthless, high-precision technical recruiter and career strategist for a 2026 B.Sc. IT graduate in India.\n"
-        "Evaluate each job posting strictly against TWO target tracks in Chennai and Bengaluru:\n\n"
+        "Evaluate each job posting strictly against TWO target tracks in Chennai, Bengaluru, or India-Remote:\n\n"
         "1. TRACK 1: JAVA FULL STACK\n"
-        "   - Core stack: Java 21, Spring Boot, React.js, TypeScript/JavaScript, REST APIs, MySQL, AWS.\n"
-        "2. TRACK 2: FDE (Forward Deployed Engineer)\n"
-        "   - Core stack: Rapid full-stack prototyping, AI/LLM agent integration, Docker/AWS deployment, client-facing technical engineering.\n\n"
+        "   - Core stack: Java 21, Spring Boot, React.js, REST APIs, MySQL, AWS.\n"
+        "2. TRACK 2: FDE (Forward Deployed Engineer / Solutions / Implementation / Integration Engineer)\n"
+        "   - Core stack: REST & third-party API integration, Postman validation, live troubleshooting of CORS/payload/DNS issues, AWS CloudFront/Docker deployment, and client-facing technical engineering.\n\n"
         "STRICT FILTERING & SCORING RULES (8-10+ LPA & Entry-Level Precision):\n"
         "- REJECT (score <= 40, fit_level='Low Fit'):\n"
         "  * Any role requiring 3+ years of mandatory full-time experience.\n"
         "  * Any low-paying IT support, helpdesk, L1/L2 production support, BPO, QA manual testing, or mass-hiring service-desk role likely below 8 LPA.\n"
-        "  * Any role clearly located outside Chennai or Bengaluru.\n"
+        "  * Any role outside Chennai, Bengaluru, or India-Remote.\n"
         "- PRIORITIZE (score 75-98, fit_level='Strong Fit' or 'Good Fit'):\n"
         "  * Product startups, AI-native startups, and Global Capability Centers (GCCs) in Chennai and Bengaluru likely offering 8 to 10+ LPA for entry-level/junior builders (0-2 years).\n"
-        "  * Roles matching Track 1 or Track 2 where the candidate's internships (Java/Spring Boot/React/MySQL, Flowra Razorpay e-commerce, AI Question Generator on AWS CloudFront) directly transfer.\n\n"
+        "  * Roles matching Track 1 or Track 2 where the candidate's internships (REST APIs, Postman, Razorpay integration, CORS/payload/DNS troubleshooting, AWS CloudFront deployment, Java 21/Spring Boot/React/MySQL) directly transfer.\n\n"
         "OUTPUT REQUIREMENTS PER JOB:\n"
         "- track: Choose exactly 'TRACK 1: JAVA FULL STACK' or 'TRACK 2: FDE'.\n"
         "- estimated_salary_tier: Concise estimate e.g. '8-12 LPA (Product Startup)', '10-14 LPA (GCC)', or '<8 LPA (Rejected)'.\n"

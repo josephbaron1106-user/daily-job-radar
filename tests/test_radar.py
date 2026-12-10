@@ -54,6 +54,7 @@ if "pandas" not in sys.modules:
 
 import pandas as pd
 
+import ats_scraper
 from config import (
     DEFAULT_FALLBACK_SITES,
     DEFAULT_LOCATIONS,
@@ -62,7 +63,7 @@ from config import (
     RadarConfig,
 )
 from matcher import TRACK_FDE, TRACK_JAVA, MatchedJob, heuristic_evaluate_job, match_jobs
-from notifier import dispatch_notifications, send_email_notification
+from notifier import _build_html_email, dispatch_notifications, format_source_portal_label, send_email_notification
 from scraper import (
     JobPosting,
     _scrape_sites_resilient,
@@ -81,15 +82,18 @@ class ConfigTests(unittest.TestCase):
         cfg = RadarConfig()
         self.assertEqual(cfg.locations, ["Chennai", "Bengaluru"])
         self.assertEqual(DEFAULT_LOCATIONS, ["Chennai", "Bengaluru"])
-        self.assertEqual(cfg.sites, ["indeed", "naukri"])
-        self.assertEqual(DEFAULT_SITES, ["indeed", "naukri"])
-        self.assertEqual(cfg.fallback_sites, ["linkedin"])
-        self.assertEqual(DEFAULT_FALLBACK_SITES, ["linkedin"])
-        self.assertEqual(cfg.hours_old, 2)
+        self.assertEqual(cfg.sites, ["indeed", "naukri", "linkedin", "google", "glassdoor"])
+        self.assertEqual(DEFAULT_SITES, ["indeed", "naukri", "linkedin", "google", "glassdoor"])
+        self.assertEqual(cfg.fallback_sites, [])
+        self.assertEqual(DEFAULT_FALLBACK_SITES, [])
+        self.assertEqual(cfg.hours_old, 4)
         self.assertEqual(cfg.min_match_score, 75)
+        self.assertTrue(cfg.enable_ats_boards)
         self.assertIn("Java Full Stack Developer", DEFAULT_SEARCH_TERMS)
         self.assertIn("Forward Deployed Engineer", DEFAULT_SEARCH_TERMS)
-        self.assertIn("AI Forward Deployed Engineer", DEFAULT_SEARCH_TERMS)
+        self.assertIn("Solutions Engineer API", DEFAULT_SEARCH_TERMS)
+        self.assertIn("Implementation Engineer Cloud API", DEFAULT_SEARCH_TERMS)
+        self.assertIn("Integration Engineer Java", DEFAULT_SEARCH_TERMS)
 
 
 class ScraperTests(unittest.TestCase):
@@ -205,6 +209,7 @@ class ScraperTests(unittest.TestCase):
             locations=["Bengaluru"],
             sites=["indeed", "naukri"],
             fallback_sites=["linkedin"],
+            enable_ats_boards=False,
         )
         jobspy_stub = types.ModuleType("jobspy")
         jobspy_stub.scrape_jobs = _fake_scrape_jobs
@@ -218,6 +223,159 @@ class ScraperTests(unittest.TestCase):
         self.assertEqual(len(results), 1)
         self.assertEqual(results[0].site, "linkedin")
         self.assertEqual(calls, [["indeed", "naukri"], ["indeed"], ["naukri"], ["linkedin"]])
+
+    def test_prefers_job_url_direct_over_job_url(self) -> None:
+        cfg = RadarConfig()
+        df = pd.DataFrame(
+            [
+                {
+                    "title": "Forward Deployed Engineer",
+                    "company": "DirectCo",
+                    "location": "Bengaluru, India",
+                    "site": "indeed",
+                    "job_url": "https://in.indeed.com/viewjob?jk=abc",
+                    "job_url_direct": "https://careers.directco.com/jobs/fde-1?utm_source=indeed",
+                    "description": "REST API integration, Postman, AWS CloudFront, Java.",
+                    "is_remote": False,
+                }
+            ]
+        )
+        jobs = filter_and_normalize_jobs(df, cfg, seen_keys=set(), search_term="Forward Deployed Engineer")
+        self.assertEqual(len(jobs), 1)
+        self.assertEqual(jobs[0].job_url, "https://careers.directco.com/jobs/fde-1")
+
+
+class AtsScraperTests(unittest.TestCase):
+    def test_greenhouse_lever_ashby_arbeitnow_remotive_normalization(self) -> None:
+        def _fake_fetch_json(url: str, timeout: int = 10):
+            if "boards-api.greenhouse.io/v1/boards/razorpay" in url:
+                return {
+                    "jobs": [
+                        {
+                            "title": "Solutions Engineer - API Integrations",
+                            "absolute_url": "https://boards.greenhouse.io/razorpay/jobs/101",
+                            "location": {"name": "Bengaluru, India"},
+                            "updated_at": "2026-12-10T05:00:00Z",
+                            "content": "&lt;p&gt;REST API, Postman, Java 21, Razorpay.&lt;/p&gt;",
+                        },
+                        {
+                            "title": "Solutions Engineer - US",
+                            "absolute_url": "https://boards.greenhouse.io/razorpay/jobs/102",
+                            "location": {"name": "San Francisco, CA"},
+                            "updated_at": "2026-12-10T05:00:00Z",
+                            "content": "<p>US role</p>",
+                        },
+                    ]
+                }
+            if "api.lever.co/v0/postings/chargebee" in url:
+                return [
+                    {
+                        "text": "Associate Forward Deployed Engineer",
+                        "hostedUrl": "https://jobs.lever.co/chargebee/201",
+                        "categories": {"location": "Chennai, India"},
+                        "createdAt": 1796880000000,
+                        "descriptionPlain": "API integration, React.js, CORS troubleshooting.",
+                    }
+                ]
+            if "api.ashbyhq.com/posting-api/job-board/zamp" in url:
+                return {
+                    "jobs": [
+                        {
+                            "title": "Forward Deployed Software Engineer",
+                            "jobUrl": "https://jobs.ashbyhq.com/zamp/301",
+                            "location": "Bengaluru",
+                            "publishedAt": "2026-12-10T03:00:00Z",
+                            "descriptionPlain": "Full stack React, Java/API, AWS deployment.",
+                        }
+                    ]
+                }
+            if "arbeitnow.com" in url:
+                return {
+                    "data": [
+                        {
+                            "title": "Junior Java Spring Boot Developer",
+                            "company_name": "EuroRemote",
+                            "location": "India",
+                            "remote": True,
+                            "url": "https://www.arbeitnow.com/view/401",
+                            "tags": ["Java", "Spring Boot"],
+                            "description": "<p>Java 21 Spring Boot REST API</p>",
+                            "created_at": 1796880000,
+                        },
+                        {
+                            "title": "Java Developer",
+                            "company_name": "BerlinOnly",
+                            "location": "Berlin, Germany",
+                            "remote": False,
+                            "url": "https://www.arbeitnow.com/view/402",
+                            "tags": ["Java"],
+                            "description": "<p>Onsite Berlin</p>",
+                            "created_at": 1796880000,
+                        },
+                    ]
+                }
+            if "remotive.com" in url:
+                return {
+                    "jobs": [
+                        {
+                            "title": "API Integration Engineer",
+                            "company_name": "GlobalCloud",
+                            "candidate_required_location": "Worldwide",
+                            "url": "https://remotive.com/remote-jobs/501",
+                            "tags": ["API", "Java"],
+                            "description": "<p>REST APIs, Postman, AWS</p>",
+                            "publication_date": "2026-12-10T04:00:00",
+                        }
+                    ]
+                }
+            return None
+
+        with patch("ats_scraper._fetch_json", side_effect=_fake_fetch_json):
+            records = ats_scraper.fetch_all_ats_and_remote_jobs(
+                company_slugs=["razorpay", "chargebee", "zamp"]
+            )
+
+        self.assertEqual(len(records), 5)
+        portals = {r["source_portal"] for r in records}
+        self.assertEqual(portals, {"greenhouse", "lever", "ashby", "arbeitnow", "remotive"})
+        for rec in records:
+            self.assertEqual(
+                set(rec.keys()),
+                {"title", "company", "location", "apply_url", "source_portal", "posted_at", "description"},
+            )
+
+    def test_scrape_all_jobs_integrates_ats_and_deduplicates_seen(self) -> None:
+        ats_records = [
+            ats_scraper.normalize_ats_job(
+                title="Associate Forward Deployed Engineer",
+                company="Chargebee",
+                location="Chennai, India",
+                apply_url="https://jobs.lever.co/chargebee/201",
+                source_portal="lever",
+                posted_at="2026-12-10",
+                description="REST API integration, Postman, AWS CloudFront, Java.",
+            )
+        ]
+        cfg = RadarConfig(
+            search_terms=["Forward Deployed Engineer"],
+            locations=["Chennai"],
+            sites=["indeed"],
+            enable_ats_boards=True,
+        )
+        jobspy_stub = types.ModuleType("jobspy")
+        jobspy_stub.scrape_jobs = lambda **kwargs: pd.DataFrame([])
+
+        with (
+            patch("scraper.fetch_all_ats_and_remote_jobs", return_value=ats_records),
+            patch.dict(sys.modules, {"jobspy": jobspy_stub}),
+            patch("scraper.time.sleep", return_value=None),
+        ):
+            first_run = scrape_all_jobs(cfg, seen_keys=set())
+            second_run = scrape_all_jobs(cfg, seen_keys={first_run[0].job_key})
+
+        self.assertEqual(len(first_run), 1)
+        self.assertEqual(first_run[0].site, "lever")
+        self.assertEqual(len(second_run), 0)
 
 
 class MatcherAndStorageTests(unittest.TestCase):
@@ -396,6 +554,19 @@ class NotifierTests(unittest.TestCase):
         self.assertFalse(ok)
         smtp_mock.assert_not_called()
         ssl_mock.assert_not_called()
+
+    def test_html_email_contains_portal_badge_apply_button_and_raw_url(self) -> None:
+        matches = self._matched_list(score=88, track=TRACK_FDE)
+        matches[0].job.site = "greenhouse"
+        html_body = _build_html_email(matches, min_score=75, run_date="2026-12-10")
+
+        self.assertEqual(format_source_portal_label("greenhouse"), "Company Career Page (Greenhouse)")
+        self.assertIn("Company Career Page (Greenhouse)", html_body)
+        self.assertIn("[TRACK 2: FDE]", html_body)
+        self.assertIn("9-12 LPA (Product Startup)", html_body)
+        self.assertIn("Apply Now &rarr;", html_body)
+        self.assertIn("https://example.com/job/smtp-1", html_body)
+        self.assertIn("LinkedIn Recruiter Outreach (3-line):", html_body)
 
     def test_gmail_starttls_587_uses_alert_prefix_and_strips_password(self) -> None:
         cfg = RadarConfig(
