@@ -1,157 +1,164 @@
 # Daily Job Radar — 2026-12-10
 
 - **Candidate:** Joseph Baron (Java 21 • Spring Boot • React.js • MySQL • AWS)
-- **New Candidates Scraped:** 201
+- **New Candidates Scraped:** 192
 - **Evaluated:** 25
-- **Recommended Matches (>= 60%):** 17
+- **Recommended Matches (>= 60%):** 18
 
 ## Top Recommended Matches
 
-### 1. [Java Developer with AWS](https://www.naukri.com/job-listings-java-developer-with-aws-cgi-hyderabad-7-to-12-years-091226058821) — CGI
-**Score:** `95/100` (Strong Fit) | **Location:** Hyderabad, India | **Source:** `naukri` | **Salary:** INR 1.2e+06-2.2e+06 yearly | **Posted:** 2026-12-09
-- **Experience Fit:** This is a near-perfect match. It requires Java, Spring Boot, React.js, AWS, and REST APIs—all of which are the core of the candidate's resume.
-- **Matching Skills:** Java, Spring Boot, React.js, AWS, REST APIs, SQL, Maven, Git
-- **Gaps / Learn:** None major
-- **Why it fits:** The job requirements align exactly with the candidate's technical stack and project experience.
-- **Application Hook:** With a B.Sc. in IT and hands-on experience building Java/Spring Boot and React.js applications deployed on AWS, I am an ideal candidate for this role. My internship experience includes building RESTful microservices and managing normalized MySQL databases, directly aligning with your requirements.
+### 1. [Jr Fullstack Software Engineer](https://in.indeed.com/viewjob?jk=372cb91f963f1fe3) — MetLife
+**Score:** `95/100` (Strong Fit) | **Location:** MH, India | **Source:** `indeed` | **Posted:** 2026-12-08
+- **Experience Fit:** This is a Junior-level role specifically seeking the candidate's exact skill set for full-stack development.
+- **Matching Skills:** React, Java, SQL, Microservices, REST APIs, Full Stack Development
+- **Gaps / Learn:** Azure DevOps (candidate has AWS experience)
+- **Why it fits:** This is the ideal role for the candidate. It is a junior position that covers the full stack (Java/React) and aligns with the candidate's project-based experience.
+- **Application Hook:** I am a 2026 IT graduate with hands-on experience in building full-stack applications using Java, Spring Boot, and React.js. My background includes deploying applications on AWS and managing RESTful services, and I am highly motivated to contribute to MetLife's Group Disability technology team as a Junior Fullstack Engineer.
 
-### 2. [Managed Services Engineer II-Fullstack Java-Hyderabad/Bengaluru](https://www.linkedin.com/jobs/view/4465400461) — Deloitte
+### 2. [Graduate Engineer Trainee -Software & AI - Prodian LaunchPad 2026](https://www.naukri.com/job-listings-graduate-engineer-trainee-software-ai-prodian-launchpad-2026-prodian-chennai-0-to-0-years-091226053911) — Prodian
+**Score:** `95/100` (Strong Fit) | **Location:** Chennai, India | **Source:** `naukri` | **Posted:** 2026-12-09
+- **Experience Fit:** This role is specifically designed for 2026 graduates and aligns perfectly with the candidate's background in Java, APIs, and AI projects.
+- **Matching Skills:** Java, REST APIs, Git, MySQL, AWS, Docker, Problem-solving
+- **Gaps / Learn:** None major
+- **Why it fits:** This is an ideal match. The candidate meets all eligibility criteria (2026 graduate), and their project experience (AI Question Generator) aligns perfectly with the 'Software & AI' focus of the program.
+- **Application Hook:** As a 2026 IT graduate with a passion for AI and full-stack development, I am thrilled to apply for the Prodian LaunchPad program. My recent project, an AI-powered interview question generator, demonstrates my ability to integrate Java backends with modern AI tools, and I am eager to grow as an engineer within your team.
+
+### 3. [Multiple Opening For Java Software Python Html CSS Angular SQL](https://www.naukri.com/job-listings-multiple-opening-for-java-software-python-html-css-angular-sql-syntrex-technology-pune-bengaluru-0-to-0-years-101226012000) — Syntrex Technology
+**Score:** `95/100` (Strong Fit) | **Location:** Bengaluru, Pune, India | **Source:** `naukri` | **Salary:** INR 400000-700000 yearly | **Posted:** 2026-12-10
+- **Experience Fit:** The role explicitly welcomes freshers and matches the candidate's core stack of Java, SQL, and AWS.
+- **Matching Skills:** Java, SQL, MySQL, AWS, HTML, CSS, JavaScript
+- **Gaps / Learn:** None major
+- **Why it fits:** This is an ideal entry-level position that specifically targets freshers and covers the candidate's primary technology stack.
+- **Application Hook:** As a 2026 B.Sc. IT graduate with internship experience in Java Full Stack development, I am excited to apply for this role. I have hands-on experience with Java, Spring Boot, MySQL, and AWS deployment. I am eager to contribute my technical skills in software development and debugging to the team at Syntrex Technology.
+
+### 4. [Java Full Stack Developer](https://www.naukri.com/job-listings-java-full-stack-developer-infosys-pune-chennai-bengaluru-5-to-10-years-131026048418) — Infosys
+**Score:** `90/100` (Strong Fit) | **Location:** Chennai, Pune, Bengaluru, India | **Source:** `naukri` | **Posted:** 2026-12-10
+- **Experience Fit:** The role perfectly matches the candidate's core stack (Java, Spring Boot, React, MySQL, AWS). It is an entry-level friendly role that values the exact technologies the candidate used in their internships.
+- **Matching Skills:** Java, Spring Boot, React, REST API, MySQL, AWS, Git, Docker
+- **Gaps / Learn:** Angular (preferred over React, but React is accepted)
+- **Why it fits:** The candidate's internship experience and project portfolio align directly with the requirements of this role. The stack is a 1:1 match.
+- **Application Hook:** As a 2026 IT graduate with hands-on experience building full-stack applications using Java 21, Spring Boot, and React, I am eager to contribute to Infosys. My background includes deploying applications on AWS CloudFront and managing RESTful CRUD workflows, which aligns perfectly with your requirements for scalable enterprise development.
+
+### 5. [Software Engineer - Fullstack](https://in.indeed.com/viewjob?jk=a53dacef61410659) — ServiceNow
+**Score:** `90/100` (Strong Fit) | **Location:** TS, India | **Source:** `indeed` | **Posted:** 2026-12-09
+- **Experience Fit:** This role is specifically designed for engineers beginning their career, aligning perfectly with the candidate's graduation year and skill set.
+- **Matching Skills:** Java, JavaScript, REST APIs, Cloud-native development
+- **Gaps / Learn:** None major
+- **Why it fits:** The role explicitly targets early-career engineers and offers mentorship, which is ideal for a 2026 graduate.
+- **Application Hook:** As a 2026 B.Sc. IT graduate with a passion for AI-native applications, I am excited about the opportunity to start my career at ServiceNow. My experience building full-stack Java/React applications and deploying to AWS aligns well with your focus on reliable, cloud-native software.
+
+### 6. [Software Engineer - Fullstack](https://www.linkedin.com/jobs/view/4500244924) — ServiceNow
 **Score:** `90/100` (Strong Fit) | **Location:** Hyderabad, Telangana, India | **Source:** `linkedin` | **Posted:** 2026-12-09
-- **Experience Fit:** The role specifically targets full-stack development with Java and React, which perfectly matches the candidate's core stack and internship experience.
-- **Matching Skills:** Java, Spring Boot, React.js, REST APIs, Full-stack development
+- **Experience Fit:** Identical to the previous ServiceNow posting; it is an excellent match for an entry-level candidate.
+- **Matching Skills:** Java, JavaScript, REST APIs, Cloud-native development
 - **Gaps / Learn:** None major
-- **Why it fits:** This is an ideal entry-level/junior-friendly role that aligns perfectly with the candidate's technical stack and recent internship experience.
-- **Application Hook:** As a 2026 IT graduate with hands-on experience building full-stack applications using Java 21, Spring Boot, and React.js, I am highly interested in the Managed Services Engineer II role. My background includes deploying applications on AWS CloudFront and managing RESTful CRUD workflows, which aligns directly with your team's focus on scalable, user-focused healthcare solutions.
+- **Why it fits:** The role is explicitly for early-career engineers, matching the candidate's profile and technical background.
+- **Application Hook:** I am a 2026 B.Sc. IT graduate with hands-on experience in Java and React.js. I am highly motivated to join ServiceNow to contribute to your AI-native platform and grow my engineering fundamentals under the guidance of your senior team.
 
-### 3. [Java Full Stack Developer with React](https://in.indeed.com/viewjob?jk=7fca9bc6924d77f3) — CRISIL
+### 7. [Java Full Stack Developer](https://www.naukri.com/job-listings-java-full-stack-developer-infosys-hyderabad-chennai-bengaluru-5-to-10-years-171126032739) — Infosys
+**Score:** `90/100` (Strong Fit) | **Location:** Chennai, Hyderabad, Bengaluru, India | **Source:** `naukri` | **Posted:** 2026-12-10
+- **Experience Fit:** The role focuses on Java and React.js, which is the candidate's core competency. As a large-scale recruiter, Infosys frequently hires freshers for these roles.
+- **Matching Skills:** Java, React.js, Spring Boot, Microservices
+- **Gaps / Learn:** None major
+- **Why it fits:** The job description aligns perfectly with the candidate's technical projects and internship experience.
+- **Application Hook:** I am a 2026 IT graduate with hands-on experience in Java, Spring Boot, and React.js. My internship projects involved building full-stack applications and deploying them on AWS. I am highly motivated to join Infosys and contribute to your development teams using my skills in microservices and RESTful API integration.
+
+### 8. [Junior Java Full Stack Developer with Angular](https://www.linkedin.com/jobs/view/4483542379) — BNP Paribas
+**Score:** `85/100` (Good Fit) | **Location:** Tamil Nadu, India | **Source:** `linkedin` | **Posted:** 2026-12-08
+- **Experience Fit:** This is a junior-level role specifically targeting Java developers. It aligns well with the candidate's profile, though it requires Angular (the candidate knows React).
+- **Matching Skills:** Java, Spring Boot, REST API, Agile, CI/CD
+- **Gaps / Learn:** Angular
+- **Why it fits:** The role is an excellent match for a junior developer. The only gap is the frontend framework (Angular vs React), which is a common transition for developers.
+- **Application Hook:** As a 2026 IT graduate with a strong background in Java backend services and React frontend development, I am very interested in the Junior Java Full Stack role at BNP Paribas. I am a quick learner and confident that my experience with REST APIs and Agile workflows will allow me to adapt to your Angular environment effectively.
+
+### 9. [Flowable Developer with Java](https://in.indeed.com/viewjob?jk=f0ec93acc62dd09f) — Luxoft
+**Score:** `85/100` (Good Fit) | **Location:** MH, India | **Source:** `indeed` | **Posted:** 2026-12-08
+- **Experience Fit:** The role is open to recent graduates and requires the exact stack the candidate has mastered during their internships.
+- **Matching Skills:** Java, Spring Boot, React.js, REST API, JPA, MVC pattern
+- **Gaps / Learn:** Flowable/BPMN (low-code tools), Spring Security
+- **Why it fits:** This is an excellent match. The candidate has the required Java/Spring/React foundation, and the role is suitable for someone at the entry level.
+- **Application Hook:** As a recent IT graduate with a strong foundation in Java, Spring Boot, and React.js, I am excited about this opportunity. My internship experience involved building RESTful services and managing MVC architectures, which aligns perfectly with your workflow engineering needs. I am eager to apply my technical skills to your asset management solutions.
+
+### 10. [Java Full Stack developer-NetSuite](https://in.indeed.com/viewjob?jk=7d24f1890d84373f) — Oracle
 **Score:** `85/100` (Strong Fit) | **Location:** TS, India | **Source:** `indeed` | **Posted:** 2026-12-09
-- **Experience Fit:** The job specifically requests Java and React, which is the candidate's core stack.
-- **Matching Skills:** Java, Spring Boot, React, Microservices, Cloud Technologies
-- **Gaps / Learn:** Spring Cloud (Advanced)
-- **Why it fits:** This is a very strong match. The requirements for Java 17+ (candidate knows Java 21), Spring Boot, and React align perfectly with the candidate's resume and project experience.
-- **Application Hook:** With a B.Sc. in IT and hands-on experience in Java 21, Spring Boot, and React, I am well-prepared to contribute to CRISIL's enterprise applications. My recent projects, including an AI-driven interview tool and an e-commerce platform, demonstrate my ability to build scalable, cloud-ready solutions.
+- **Experience Fit:** The role aligns perfectly with the candidate's Java, Spring Boot, and React.js stack. It emphasizes full-stack development and database schema work, which matches the candidate's internship experience.
+- **Matching Skills:** Java, Spring Boot, React.js, REST APIs, MySQL, Full Stack Development
+- **Gaps / Learn:** None major
+- **Why it fits:** This is an excellent match for a 2026 graduate. The responsibilities mirror the candidate's project and internship work, and it does not explicitly demand senior-level tenure.
+- **Application Hook:** As a 2026 B.Sc. IT graduate with hands-on experience in Java 21, Spring Boot, and React.js, I am eager to contribute to Oracle NetSuite's cloud engineering team. My background includes building full-stack CRUD applications and deploying via AWS, and I am ready to apply these skills to your scalable product features.
 
-### 4. [Java Full Stack Developer](https://www.naukri.com/job-listings-java-full-stack-developer-hexaware-technologies-hyderabad-pune-bengaluru-7-to-12-years-170626015636) — Hexaware Technologies
-**Score:** `85/100` (Strong Fit) | **Location:** Bengaluru, Hyderabad, Pune, India | **Source:** `naukri` | **Posted:** 2026-12-09
-- **Experience Fit:** This role aligns perfectly with the candidate's stack (Java, Spring Boot, React, MySQL). While it mentions microservices and testing frameworks, it is a standard entry-to-mid level full stack role.
-- **Matching Skills:** Java, Spring Boot, React.js, REST API, MySQL, Git
-- **Gaps / Learn:** JUnit/Mockito, Advanced Microservices
-- **Why it fits:** The technical stack is a near-perfect match for the candidate's internship and project work.
-- **Application Hook:** With a strong foundation in Java 21, Spring Boot, and React.js, I have built and deployed full-stack applications including an AI Question Generator and an e-commerce platform. I am excited to bring my experience in REST API integration and MySQL schema design to the Hexaware team.
+### 11. [MERN Stack Developer Intern](https://in.indeed.com/viewjob?jk=9655eb229051036f) — Gaongram tech Pvt Ltd
+**Score:** `75/100` (Good Fit) | **Location:** UP, India | **Source:** `indeed` | **Posted:** 2026-12-09
+- **Experience Fit:** The candidate has strong full-stack experience, though their primary stack is Java/React rather than MERN (Node/Express/MongoDB).
+- **Matching Skills:** React.js, REST APIs, Git, GitHub, Full-stack development
+- **Gaps / Learn:** Node.js, Express.js, MongoDB
+- **Why it fits:** The candidate is a perfect fit for the 'fresher' and 'intern' requirement. While the stack is different, the candidate's strong foundation in React and REST APIs makes them highly capable of picking up the MERN stack quickly.
+- **Application Hook:** As a 2026 IT graduate with hands-on experience building full-stack applications using React and REST APIs, I am confident in my ability to quickly adapt to your MERN stack requirements. My internship experience with end-to-end web modules and deployment makes me a strong candidate for your team.
 
-### 5. [LTM - Hiring - Java Full Stack (Java with React)](https://www.naukri.com/job-listings-ltm-hiring-java-full-stack-java-with-react-ltm-pune-chennai-bengaluru-6-to-11-years-091226046332) — LTM
-**Score:** `85/100` (Strong Fit) | **Location:** Chennai, Pune, Bengaluru, India | **Source:** `naukri` | **Posted:** 2026-12-09
-- **Experience Fit:** The role focuses on the exact stack (Java, Spring Boot, React) and mentions mentoring junior developers, which is ideal for a 2026 graduate.
-- **Matching Skills:** Java, Spring Boot, React, REST APIs, AWS
-- **Gaps / Learn:** Kafka, Microservices (advanced)
-- **Why it fits:** This role aligns perfectly with the candidate's core stack and career level. While it mentions microservices and Kafka, these are often expected at a junior level as 'good to have' or learning opportunities.
-- **Application Hook:** As a 2026 IT graduate with hands-on internship experience in Java 21, Spring Boot, and React.js, I am eager to contribute to your microservices-based applications. I have already deployed full-stack projects using AWS CloudFront and am ready to apply my skills in a collaborative team environment.
+### 12. [Full Stack Developer Intern](https://in.indeed.com/viewjob?jk=bb761e9c39fab376) — SEO Quartz
+**Score:** `75/100` (Good Fit) | **Location:** PB, India | **Source:** `indeed` | **Salary:** INR 5000+ monthly | **Posted:** 2026-12-09
+- **Experience Fit:** The role is for a fresher/intern, which fits the candidate's profile perfectly, though the backend stack (Node.js/Express) differs from the candidate's Java expertise.
+- **Matching Skills:** React.js, HTML, CSS, JavaScript
+- **Gaps / Learn:** Node.js, Express.js, MongoDB
+- **Why it fits:** The role is a great match for seniority and frontend skills, but the backend requirement is outside the candidate's primary Java/Spring Boot expertise.
+- **Application Hook:** I am a 2026 IT graduate with strong experience in React.js and full-stack development. While my primary backend expertise is in Java/Spring Boot, I am highly adaptable and eager to apply my knowledge of REST APIs and web development to the projects at SEO Quartz.
 
-### 6. [Software Engineer II](https://in.indeed.com/viewjob?jk=e9d744a88a1e9213) — Brady Corporation
-**Score:** `85/100` (Good Fit) | **Location:** KA, India | **Source:** `indeed` | **Salary:** INR 0-0 yearly | **Posted:** 2026-12-08
-- **Experience Fit:** Strong alignment with Java, Spring Boot, and React.js. The 'Software Engineer II' title suggests a slightly higher level, but the stack is a perfect match.
-- **Matching Skills:** Java, Spring Boot, React.js, REST APIs, SQL
-- **Gaps / Learn:** NodeJS
-- **Why it fits:** The technical stack is a perfect match, though the 'II' designation might imply a need for more years of experience than a fresh graduate possesses.
-- **Application Hook:** I am a Java Full Stack Developer with a strong background in Spring Boot and React.js. I have successfully deployed full-stack applications using AWS and managed RESTful API integrations, and I am eager to contribute to Brady Corporation's scalable software solutions.
+### 13. [Java Backend with kotlin](https://www.naukri.com/job-listings-java-backend-with-kotlin-capgemini-bengaluru-6-to-9-years-241126011231) — Capgemini
+**Score:** `70/100` (Good Fit) | **Location:** Bengaluru, India | **Source:** `naukri` | **Posted:** 2026-12-10
+- **Experience Fit:** Strong alignment with Java, Spring Boot, and MySQL. The role is open to candidates with strong Java fundamentals.
+- **Matching Skills:** Java, Spring Boot, RESTful APIs, MySQL, AWS
+- **Gaps / Learn:** Kotlin, CI/CD pipeline experience
+- **Why it fits:** The candidate's backend expertise is a strong match. While Kotlin is a new language for them, their deep knowledge of Java 21 and Spring Boot makes them a viable candidate for this role.
+- **Application Hook:** As a 2026 IT graduate with hands-on experience in Java 21 and Spring Boot, I am excited about the opportunity to work at Capgemini. I am a quick learner and am eager to apply my backend development skills while learning Kotlin and contributing to your microservices architecture.
 
-### 7. [Full Stack Engineer with React](https://www.linkedin.com/jobs/view/4499023302) — Citi
-**Score:** `80/100` (Good Fit) | **Location:** Chennai, Tamil Nadu, India | **Source:** `linkedin` | **Posted:** 2026-12-08
-- **Experience Fit:** This is a great role for a junior/entry-level engineer. It emphasizes learning and guidance from senior engineers, which fits the candidate's profile.
-- **Matching Skills:** React.js, Java, Spring Boot, REST APIs, Cloud
-- **Gaps / Learn:** Enterprise-grade finance experience
-- **Why it fits:** The role is explicitly designed for growth and mentorship, making it an excellent match for a high-potential fresh graduate.
-- **Application Hook:** I am a 2026 IT graduate with a passion for building scalable, AI-integrated applications. Having co-developed an AI-based question generator and deployed it on AWS, I am eager to contribute to Citi's strategic AI-powered platforms and grow under the guidance of your engineering team.
+### 14. [BCM-FINACLE-Java-Spingboot-Banking Domain-GDSF02](https://www.linkedin.com/jobs/view/4498696153) — EY
+**Score:** `60/100` (Partial Fit) | **Location:** Bengaluru, Karnataka, India | **Source:** `linkedin` | **Posted:** 2026-12-08
+- **Experience Fit:** The job description is generic and lacks specific technical requirements, but it is a known entry-level hiring program for GDS. It aligns with the candidate's profile as a fresh graduate.
+- **Matching Skills:** Java, Full Stack Development
+- **Gaps / Learn:** Specific technical stack details are missing in the provided description
+- **Why it fits:** While the role is suitable for a fresh graduate, the job description provided is vague regarding the specific tech stack, making it harder to confirm a perfect technical match compared to other roles.
+- **Application Hook:** I am a 2026 B.Sc. IT graduate with a strong foundation in Java full-stack development. I am highly interested in the EY GDS program as it aligns with my goal of working in a global, innovation-driven environment where I can apply my skills in Spring Boot and React to solve complex business challenges.
 
-### 8. [Java Full Stack Developer - Airline Domain](https://in.indeed.com/viewjob?jk=a5f6956d4a5b425d) — Infosys
-**Score:** `75/100` (Good Fit) | **Location:** KA, India | **Source:** `indeed` | **Posted:** 2026-12-08
-- **Experience Fit:** The candidate has the exact Java/Spring Boot/React stack required, though the job mentions a preference for experienced developers in the airline domain.
-- **Matching Skills:** Java, Spring Boot, REST APIs, React, MySQL, Git, Docker
-- **Gaps / Learn:** Kubernetes, Microservices (Advanced), Airline Domain Knowledge
-- **Why it fits:** The technical stack is a perfect match for the candidate's core competencies. While the job asks for 'experienced' developers, the candidate's internship experience and project portfolio demonstrate the necessary foundational skills to be a strong junior candidate.
-- **Application Hook:** As a 2026 IT graduate with hands-on experience in Java 21, Spring Boot, and React, I have built end-to-end applications including a payment-integrated e-commerce platform. My internship experience with REST API development and AWS CloudFront deployment aligns perfectly with your requirements for scalable, cloud-native application development.
+### 15. [Java Developer](https://in.indeed.com/viewjob?jk=90e47bf5e2e3167d) — ClientServer Technology Solutions LLC
+**Score:** `60/100` (Partial Fit) | **Location:** TS, India | **Source:** `indeed` | **Salary:** INR 325491-400000 yearly | **Posted:** 2026-12-09
+- **Experience Fit:** The job asks for 2+ years of experience, though the candidate's internship experience is highly relevant.
+- **Matching Skills:** Java, Spring Boot, Spring Data JPA, Maven, Docker, Git
+- **Gaps / Learn:** Kafka, PostgreSQL (candidate knows MySQL), 2 years of professional experience
+- **Why it fits:** The technical stack is a strong match, but the experience requirement is slightly above the candidate's current level.
+- **Application Hook:** I am a highly motivated 2026 graduate with intensive internship experience in Java, Spring Boot, and Docker. I have built robust RESTful services and managed database schemas, and I am confident that my technical foundation will allow me to quickly add value to your development team.
 
-### 9. [Full Stack Java Developer - React.js](https://in.indeed.com/viewjob?jk=c2f666f0982c911f) — HCLTech
-**Score:** `75/100` (Good Fit) | **Location:** KA, India | **Source:** `indeed` | **Posted:** 2026-12-08
-- **Experience Fit:** The role is open to entry-level engineers and covers the full stack. The 24x7 support requirement is a significant shift from pure development, but the technical stack aligns well with the candidate's background.
-- **Matching Skills:** Java, Spring Boot, REST APIs, MySQL, Debugging
-- **Gaps / Learn:** Professional production support experience
-- **Why it fits:** The role is suitable for a junior candidate and matches the core Java/Full Stack skill set, though it involves significant production support duties.
-- **Application Hook:** As a 2026 IT graduate with hands-on experience in Java 21, Spring Boot, and REST API development, I am eager to apply my technical troubleshooting skills to HCLTech's engineering and support operations. My internship experience with AWS CloudFront and MySQL ensures I can contribute immediately to your development and maintenance tasks.
+### 16. [MERN Stack Developer Intern](https://in.indeed.com/viewjob?jk=421120513742c0db) — GaonGram tech private limited
+**Score:** `60/100` (Partial Fit) | **Location:** UP, India | **Source:** `indeed` | **Posted:** 2026-12-09
+- **Experience Fit:** The role is for an internship, but the candidate already has significant internship experience and is looking for a full-time role. The stack (MERN) is slightly different from the candidate's primary Java/Spring stack.
+- **Matching Skills:** React.js, REST APIs, Git, Full Stack Development
+- **Gaps / Learn:** Node.js, Express.js, MongoDB
+- **Why it fits:** The candidate is overqualified for an internship and the stack is primarily MERN, whereas the candidate specializes in Java/Spring Boot.
+- **Application Hook:** I am a 2026 graduate with extensive full-stack experience using Java, Spring Boot, and React.js. While I am proficient in React and REST APIs, I am currently seeking a full-time role where I can leverage my Java backend expertise.
 
-### 10. [Java full stack developer + ReactJS](https://www.linkedin.com/jobs/view/4496866304) — Quess Corp Limited
-**Score:** `75/100` (Good Fit) | **Location:** Hyderabad, Telangana, India | **Source:** `linkedin` | **Posted:** 2026-12-08
-- **Experience Fit:** The stack is highly relevant, though it emphasizes MongoDB and Kafka which are secondary to the candidate's current expertise.
-- **Matching Skills:** Java, Spring Boot, React.js, RESTful APIs, SQL
-- **Gaps / Learn:** MongoDB, Kafka
-- **Why it fits:** The role is a strong technical match, though it requires more specific NoSQL and messaging queue experience than the candidate currently possesses.
-- **Application Hook:** I am a Java Full Stack developer with a strong foundation in Spring Boot and React.js. My recent projects include building RESTful APIs and managing MySQL databases. I am highly motivated to expand my expertise into MongoDB and Kafka while delivering scalable enterprise solutions for your team.
+### 17. [Java Full Stack Developer](https://www.naukri.com/job-listings-java-full-stack-developer-ntt-data-inc-bengaluru-6-to-12-years-101226013172) — NTT DATA, Inc.
+**Score:** `60/100` (Partial Fit) | **Location:** Bengaluru, India | **Source:** `naukri` | **Posted:** 2026-12-10
+- **Experience Fit:** Strong alignment on Java, Spring Boot, and AWS, but the role requires Angular and specific DevOps/Testing tools the candidate lacks.
+- **Matching Skills:** Java, Spring Boot, REST APIs, AWS, Docker
+- **Gaps / Learn:** Angular, Kubernetes, Selenium, Playwright
+- **Why it fits:** The core backend stack matches perfectly, but the requirement for Angular and specific DevOps/testing tools may be a barrier for an entry-level candidate.
+- **Application Hook:** With a solid foundation in Java 21, Spring Boot, and AWS CloudFront, I am eager to contribute to your development team. I am highly motivated to expand my skill set into Angular and DevOps practices to support your project requirements.
 
-### 11. [Full Stack Developer](https://in.indeed.com/viewjob?jk=d3be4db6948af435) — Hanumant Technology Pvt. Ltd.
-**Score:** `75/100` (Good Fit) | **Location:** UP, India | **Source:** `indeed` | **Salary:** INR 12000-30000 monthly | **Posted:** 2026-12-08
-- **Experience Fit:** This role is open to freshers and matches the candidate's full-stack profile, though it prefers Node.js over Java.
-- **Matching Skills:** React.js, MySQL, REST APIs, Git
-- **Gaps / Learn:** Node.js, Express.js
-- **Why it fits:** The role is entry-level and fits the candidate's profile well, though the backend stack (Node.js) differs from the candidate's primary expertise (Java).
-- **Application Hook:** As a recent IT graduate with a strong foundation in full-stack development, I am excited about this opportunity. My experience includes building responsive React.js interfaces and robust backend services. While my primary backend expertise is in Java/Spring Boot, I am highly adaptable and eager to apply my full-stack knowledge to your team's projects.
-
-### 12. [Full Stack Developer](https://www.linkedin.com/jobs/view/4499310366) — Basepair Inc
-**Score:** `70/100` (Good Fit) | **Location:** Noida, Uttar Pradesh, India | **Source:** `linkedin` | **Posted:** 2026-12-08
-- **Experience Fit:** Explicitly targets freshers and requires React and AWS, though it prefers Django/Python for the backend.
-- **Matching Skills:** React.js, AWS, REST APIs, Database Design
-- **Gaps / Learn:** Django, Python
-- **Why it fits:** The role is perfect for a fresher, and the candidate's cloud and frontend skills align well, despite the backend language difference.
-- **Application Hook:** As a 2026 IT graduate with internship experience in building full-stack applications on AWS, I am excited about Basepair's work in genomics. I have a strong grasp of RESTful APIs and React, and I am confident in my ability to quickly pivot to your backend stack.
-
-### 13. [fullstack android developer](https://in.indeed.com/viewjob?jk=a98de003f875a272) — BlackRubble India Pvt Ltd
-**Score:** `65/100` (Partial Fit) | **Location:** UP, India | **Source:** `indeed` | **Salary:** INR 11000-15000 monthly | **Posted:** 2026-12-08
-- **Experience Fit:** The role is open to freshers, but the backend stack (Node.js/Express) differs from the candidate's primary Java/Spring Boot focus.
-- **Matching Skills:** React.js, MySQL, REST API, Git
-- **Gaps / Learn:** Node.js, Express.js
-- **Why it fits:** The candidate is a strong Java/Spring Boot developer, but this role requires Node.js. It is a good fit for a fresher, but the tech stack is a partial mismatch.
-- **Application Hook:** As a 2026 IT graduate, I am highly proficient in React.js and REST API development. While my backend expertise is in Java/Spring Boot, I am a quick learner and very interested in contributing to your full-stack projects at BRIPTECH.
-
-### 14. [Fullstack Developer with AWS](https://www.naukri.com/job-listings-fullstack-developer-with-aws-ciklum-pune-chennai-bengaluru-7-to-12-years-091226055633) — Ciklum
-**Score:** `65/100` (Partial Fit) | **Location:** Chennai, Pune, Bengaluru, India | **Source:** `naukri` | **Posted:** 2026-12-09
-- **Experience Fit:** The role requires AWS and React expertise, which the candidate possesses, but the backend stack is Python/FastAPI rather than the candidate's Java/Spring Boot stack.
-- **Matching Skills:** React.js, AWS CloudFront, REST APIs, SQL
-- **Gaps / Learn:** Python, FastAPI, Amazon ECS/EKS
-- **Why it fits:** The candidate is a strong fit for the frontend and cloud requirements, but the backend technology stack is a mismatch.
-- **Application Hook:** I am a Full Stack Developer with hands-on experience in React.js and AWS CloudFront. While my primary backend expertise is in Java/Spring Boot, I am highly adaptable and eager to apply my strong foundation in RESTful architecture and cloud deployment to your AWS-centric environment.
-
-### 15. [BCM-FINACLE-Java-Spingboot-Banking Domain-GDSF02](https://in.indeed.com/viewjob?jk=708e55e1c48a24b7) — EY
-**Score:** `60/100` (Partial Fit) | **Location:** KA, India | **Source:** `indeed` | **Posted:** 2026-12-08
-- **Experience Fit:** The job title matches the candidate's profile, but the description is generic and lacks specific technical requirements, making it harder to gauge the exact fit.
-- **Matching Skills:** Java, Spring Boot
-- **Gaps / Learn:** Specific frontend/database requirements not listed
-- **Why it fits:** The role is clearly for a Java Full Stack Developer, which aligns with the candidate's target profile, but the lack of detailed technical requirements in the provided text makes it a lower priority compared to more specific postings.
-- **Application Hook:** I am a 2026 IT graduate specializing in Java Full Stack development. With a strong foundation in Spring Boot, React, and MySQL, I am eager to contribute to EY's Global Delivery Services team and leverage my skills in building scalable enterprise solutions.
-
-### 16. [Java Fullstack (Angular) Developer](https://www.naukri.com/job-listings-java-fullstack-angular-developer-infosys-hyderabad-3-to-5-years-240826012335) — Infosys
-**Score:** `60/100` (Partial Fit) | **Location:** Hyderabad, India | **Source:** `naukri` | **Posted:** 2026-12-10
-- **Experience Fit:** The candidate has strong Java/Spring Boot skills but lacks the required 3-5 years of professional experience and specific Angular expertise.
-- **Matching Skills:** Java, Spring Boot, REST APIs, Git
-- **Gaps / Learn:** Angular, 3-5 years of experience
-- **Why it fits:** While the Java/Spring Boot backend requirements match, the role demands 3-5 years of experience and proficiency in Angular, which the candidate does not possess.
-- **Application Hook:** I am a Java Full Stack developer with a strong foundation in Spring Boot and REST API development. While my primary frontend experience is in React.js, I am a quick learner with a solid grasp of component-based architecture and am eager to adapt my skills to your team's Angular-based projects.
-
-### 17. [Java Fullstack Developer](https://www.linkedin.com/jobs/view/4491431828) — Citi
-**Score:** `60/100` (Partial Fit) | **Location:** Chennai, Tamil Nadu, India | **Source:** `linkedin` | **Posted:** 2026-12-09
-- **Experience Fit:** The job description is generic and focuses on 'intermediate' level systems analysis, which may be slightly above a fresh graduate's current scope.
-- **Matching Skills:** Java, SQL, Debugging
-- **Gaps / Learn:** Enterprise systems analysis, Banking domain knowledge
-- **Why it fits:** The role is less focused on specific modern web stacks and more on enterprise systems, making it a less direct fit for a web-focused developer.
-- **Application Hook:** I am a motivated IT graduate with a solid foundation in Java development and database management. I am eager to apply my technical skills in system analysis and programming to support the technology team at Citi.
+### 18. [Software Engineer - Full Stack](https://in.indeed.com/viewjob?jk=129184dbb2065478) — Smartsheet
+**Score:** `60/100` (Partial Fit) | **Location:** KA, India | **Source:** `indeed` | **Posted:** 2026-12-09
+- **Experience Fit:** The role requires 3-4 years of experience, which exceeds the candidate's current profile, though the tech stack (Java, Spring Boot, React.js, MySQL, AWS) is a perfect match.
+- **Matching Skills:** Java, Spring Boot, React.js, MySQL, AWS, REST APIs
+- **Gaps / Learn:** 3+ years of professional experience
+- **Why it fits:** The candidate has the exact technical stack required, but the seniority requirement (3-4 years) is a significant barrier for a 2026 graduate.
+- **Application Hook:** I am a 2026 IT graduate with hands-on experience building full-stack applications using Java 21, Spring Boot, and React.js. My projects include deploying scalable solutions on AWS CloudFront and integrating REST APIs. While I am an entry-level candidate, my technical foundation and rapid learning ability align well with the high-impact work at Smartsheet.
 
 ## Lower-Scoring Evaluated Jobs
 
 | Score | Title | Company | Location | Source | Link |
 | ---: | --- | --- | --- | --- | --- |
-| 50 | Full Stack Developer | Idea Elan India | India | linkedin | [Apply](https://www.linkedin.com/jobs/view/4497923381) |
-| 50 | Software Development Engineer | Quest Global | Hyderabad, Telangana, India | linkedin | [Apply](https://www.linkedin.com/jobs/view/4499834385) |
-| 40 | Java Developer | Onerock It Services Pvt.Ltd | MH, India | indeed | [Apply](https://in.indeed.com/viewjob?jk=2ca5e6347d5dfd4f) |
-| 40 | Java Developer | Canvendor | Chennai, Tamil Nadu, India | linkedin | [Apply](https://www.linkedin.com/jobs/view/4496878446) |
-| 40 | Walk-in // Java Developer | Smart Ims | Bengaluru, India | naukri | [Apply](https://www.naukri.com/job-listings-java-developer-smart-ims-bengaluru-3-to-5-years-091226010492) |
-| 30 | Python Fullstack Developer | UST | KA, India | indeed | [Apply](https://in.indeed.com/viewjob?jk=b2d0bcd9484d3694) |
-| 30 | Consultant Software Engineer - Java | Société Générale | KA, India | indeed | [Apply](https://in.indeed.com/viewjob?jk=1849afcd3c8480bf) |
-| 20 | Software Engineering Specialist | BT Group | KA, India | indeed | [Apply](https://in.indeed.com/viewjob?jk=d3dde54d722527d0) |
+| 50 | Software Engineer- ReactJS, Redux & Flux | Blue Yonder | Hyderabad, Telangana, India | linkedin | [Apply](https://www.linkedin.com/jobs/view/4500279126) |
+| 40 | Multiple Internships | ESN Technologies | Hyderabad, India | naukri | [Apply](https://www.naukri.com/job-listings-multiple-internships-esn-technologies-hyderabad-0-to-1-years-101226013348) |
+| 40 | Java Full Stack Developer _AI | Lecan Solutions | Bengaluru, Hyderabad, Pune, India | naukri | [Apply](https://www.naukri.com/job-listings-java-full-stack-developer-ai-lecan-solutions-hyderabad-pune-bengaluru-6-to-11-years-300926026614) |
+| 40 | Software Engineer III - Java, Kafka | JPMorganChase | TS, India | indeed | [Apply](https://in.indeed.com/viewjob?jk=a7c34c0d6e5e2108) |
+| 40 | Java API Developer | CGI | TS, India | indeed | [Apply](https://in.indeed.com/viewjob?jk=f60aa5fe880815f0) |
+| 30 | Web Developer | Accenture in India | Chennai, Tamil Nadu, India | linkedin | [Apply](https://www.linkedin.com/jobs/view/4448334321) |
+| 30 | Full Stack Developer (Java + Angular) | Clann Staffing | TN, India | indeed | [Apply](https://in.indeed.com/viewjob?jk=85d574ae196d9af0) |
