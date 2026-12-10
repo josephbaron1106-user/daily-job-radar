@@ -932,5 +932,85 @@
     "track": "[TRACK 2: FDE]",
     "score": 20,
     "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010350293110"
+  },
+  "f101a1ae8f66342c": {
+    "first_seen": "2026-12-10T16:05:53+00:00",
+    "title": "Data Engineer",
+    "company": "NatWest Group",
+    "track": "[TRACK 2: FDE]",
+    "score": 67,
+    "url": "https://www.linkedin.com/jobs/view/4489990028"
+  },
+  "78e7ce8d7945e33c": {
+    "first_seen": "2026-12-10T16:05:53+00:00",
+    "title": "Software Engineer",
+    "company": "Ericsson",
+    "track": "[TRACK 2: FDE]",
+    "score": 31,
+    "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010350610309"
+  },
+  "c2ad635ec68329a9": {
+    "first_seen": "2026-12-10T16:05:53+00:00",
+    "title": "Agentic AI Engineer II",
+    "company": "HCLTech",
+    "track": "[TRACK 2: FDE]",
+    "score": 29,
+    "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010350488145"
+  },
+  "9e46725597247505": {
+    "first_seen": "2026-12-10T16:05:53+00:00",
+    "title": "Java Full Stack Developer",
+    "company": "Perficient",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 26,
+    "url": "https://www.naukri.com/job-listings-java-full-stack-developer-perficient-pune-chennai-bengaluru-7-to-15-years-101226039957"
+  },
+  "73f8446f96dcfc5d": {
+    "first_seen": "2026-12-10T16:05:53+00:00",
+    "title": "Software Engineer, Android",
+    "company": "paypal",
+    "track": "[TRACK 2: FDE]",
+    "score": 20,
+    "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010350335120"
+  },
+  "6135a2413621142c": {
+    "first_seen": "2026-12-10T16:05:53+00:00",
+    "title": "Technology analyst",
+    "company": "Infosys",
+    "track": "[TRACK 2: FDE]",
+    "score": 20,
+    "url": "https://www.linkedin.com/jobs/view/4483809193"
+  },
+  "d5d064ad0874afb8": {
+    "first_seen": "2026-12-10T16:05:53+00:00",
+    "title": "AI Platform Engineering (B2B Integration)",
+    "company": "Talentgigs",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 20,
+    "url": "https://www.linkedin.com/jobs/view/4499707332"
+  },
+  "b04fd7c9a033eeb8": {
+    "first_seen": "2026-12-10T16:05:53+00:00",
+    "title": "Automation Testing Using Playwright",
+    "company": "Cognizant",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 20,
+    "url": "https://www.naukri.com/job-listings-automation-testing-using-playwright-cognizant-pune-chennai-bengaluru-6-to-9-years-101226040063"
+  },
+  "e60f470015e90574": {
+    "first_seen": "2026-12-10T16:05:53+00:00",
+    "title": "Temenos Developer",
+    "company": "Wipro",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 20,
+    "url": "https://www.naukri.com/job-listings-temenos-developer-wipro-pune-chennai-bengaluru-7-to-12-years-101226040080"
+  },
+  "31246691af194d32": {
+    "first_seen": "2026-12-10T16:05:53+00:00",
+    "title": "Consultant | TOSCA automation | Chennai | Engineering | Quality Engineering",
+    "company": "Deloitte",
+    "track": "[TRACK 2: FDE]",
+    "score": 20,
+    "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010349605343"
   }
 }
