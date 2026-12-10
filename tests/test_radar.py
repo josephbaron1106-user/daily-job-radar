@@ -80,15 +80,16 @@ from storage import load_seen_jobs, save_seen_jobs, write_reports
 class ConfigTests(unittest.TestCase):
     def test_strict_defaults_for_continuous_two_track_alerts(self) -> None:
         cfg = RadarConfig()
-        self.assertEqual(cfg.locations, ["Chennai", "Bengaluru"])
-        self.assertEqual(DEFAULT_LOCATIONS, ["Chennai", "Bengaluru"])
-        self.assertEqual(cfg.sites, ["indeed", "naukri", "linkedin", "google", "glassdoor"])
-        self.assertEqual(DEFAULT_SITES, ["indeed", "naukri", "linkedin", "google", "glassdoor"])
+        self.assertEqual(cfg.locations, ["Chennai"])
+        self.assertEqual(DEFAULT_LOCATIONS, ["Chennai"])
+        self.assertEqual(cfg.sites, ["indeed", "naukri"])
+        self.assertEqual(DEFAULT_SITES, ["indeed", "naukri"])
         self.assertEqual(cfg.fallback_sites, [])
         self.assertEqual(DEFAULT_FALLBACK_SITES, [])
-        self.assertEqual(cfg.hours_old, 4)
+        self.assertEqual(cfg.hours_old, 2)
         self.assertEqual(cfg.min_match_score, 75)
         self.assertTrue(cfg.enable_ats_boards)
+        self.assertFalse(cfg.enable_remote_feeds)
         self.assertIn("Java Full Stack Developer", DEFAULT_SEARCH_TERMS)
         self.assertIn("Forward Deployed Engineer", DEFAULT_SEARCH_TERMS)
         self.assertIn("Solutions Engineer API", DEFAULT_SEARCH_TERMS)
@@ -109,13 +110,14 @@ class ScraperTests(unittest.TestCase):
         self.assertFalse(has_high_experience_requirement("0-2 years experience, freshers welcome"))
         self.assertFalse(has_high_experience_requirement("0-3 years experience in Java"))
 
-    def test_strict_location_filter_chennai_and_bengaluru_only(self) -> None:
-        locs = ["Chennai", "Bengaluru"]
+    def test_strict_location_filter_chennai_only(self) -> None:
+        locs = ["Chennai"]
         self.assertTrue(is_allowed_location("Chennai, Tamil Nadu, India", locs))
-        self.assertTrue(is_allowed_location("Bengaluru, Karnataka, India", locs))
-        self.assertTrue(is_allowed_location("Bangalore Urban, Karnataka", locs))
+        self.assertTrue(is_allowed_location("Chennai (Hybrid)", locs))
+        self.assertFalse(is_allowed_location("Bengaluru, Karnataka, India", locs))
         self.assertFalse(is_allowed_location("Hyderabad, Telangana, India", locs))
-        self.assertFalse(is_allowed_location("Pune, Maharashtra, India", locs))
+        self.assertFalse(is_allowed_location("Remote, India", locs))
+        self.assertFalse(is_allowed_location("", locs))
 
     def test_filter_and_deduplicate_jobs(self) -> None:
         cfg = RadarConfig()
@@ -153,9 +155,9 @@ class ScraperTests(unittest.TestCase):
                 # Excluded by title seniority keyword
                 "title": "Senior Java Architect",
                 "company": "BigCorp",
-                "location": "Bengaluru, India",
-                "site": "linkedin",
-                "job_url": "https://linkedin.com/jobs/view/222",
+                "location": "Chennai, India",
+                "site": "indeed",
+                "job_url": "https://indeed.co.in/jobs/view/222",
                 "description": "Lead architecture across teams.",
                 "is_remote": False,
             },
@@ -163,7 +165,7 @@ class ScraperTests(unittest.TestCase):
                 # Excluded by 3+ years experience requirement
                 "title": "Java Backend Developer",
                 "company": "OldTech",
-                "location": "Bengaluru, India",
+                "location": "Chennai, India",
                 "site": "naukri",
                 "job_url": "https://naukri.com/job/333",
                 "description": "Must have 3+ years of production Spring Boot experience.",
@@ -231,7 +233,7 @@ class ScraperTests(unittest.TestCase):
                 {
                     "title": "Forward Deployed Engineer",
                     "company": "DirectCo",
-                    "location": "Bengaluru, India",
+                    "location": "Chennai, India",
                     "site": "indeed",
                     "job_url": "https://in.indeed.com/viewjob?jk=abc",
                     "job_url_direct": "https://careers.directco.com/jobs/fde-1?utm_source=indeed",
@@ -246,7 +248,7 @@ class ScraperTests(unittest.TestCase):
 
 
 class AtsScraperTests(unittest.TestCase):
-    def test_greenhouse_lever_ashby_arbeitnow_remotive_normalization(self) -> None:
+    def test_greenhouse_lever_ashby_strict_chennai_filtering(self) -> None:
         def _fake_fetch_json(url: str, timeout: int = 10):
             if "boards-api.greenhouse.io/v1/boards/razorpay" in url:
                 return {
@@ -254,16 +256,16 @@ class AtsScraperTests(unittest.TestCase):
                         {
                             "title": "Solutions Engineer - API Integrations",
                             "absolute_url": "https://boards.greenhouse.io/razorpay/jobs/101",
-                            "location": {"name": "Bengaluru, India"},
+                            "location": {"name": "Chennai, India"},
                             "updated_at": "2026-12-10T05:00:00Z",
                             "content": "&lt;p&gt;REST API, Postman, Java 21, Razorpay.&lt;/p&gt;",
                         },
                         {
-                            "title": "Solutions Engineer - US",
+                            "title": "Solutions Engineer - Bengaluru",
                             "absolute_url": "https://boards.greenhouse.io/razorpay/jobs/102",
-                            "location": {"name": "San Francisco, CA"},
+                            "location": {"name": "Bengaluru, India"},
                             "updated_at": "2026-12-10T05:00:00Z",
-                            "content": "<p>US role</p>",
+                            "content": "<p>Bengaluru role</p>",
                         },
                     ]
                 }
@@ -283,7 +285,7 @@ class AtsScraperTests(unittest.TestCase):
                         {
                             "title": "Forward Deployed Software Engineer",
                             "jobUrl": "https://jobs.ashbyhq.com/zamp/301",
-                            "location": "Bengaluru",
+                            "location": "Chennai (Hybrid)",
                             "publishedAt": "2026-12-10T03:00:00Z",
                             "descriptionPlain": "Full stack React, Java/API, AWS deployment.",
                         }
@@ -294,9 +296,9 @@ class AtsScraperTests(unittest.TestCase):
                     "data": [
                         {
                             "title": "Junior Java Spring Boot Developer",
-                            "company_name": "EuroRemote",
-                            "location": "India",
-                            "remote": True,
+                            "company_name": "ChennaiTech",
+                            "location": "Chennai, India",
+                            "remote": False,
                             "url": "https://www.arbeitnow.com/view/401",
                             "tags": ["Java", "Spring Boot"],
                             "description": "<p>Java 21 Spring Boot REST API</p>",
@@ -304,12 +306,12 @@ class AtsScraperTests(unittest.TestCase):
                         },
                         {
                             "title": "Java Developer",
-                            "company_name": "BerlinOnly",
-                            "location": "Berlin, Germany",
-                            "remote": False,
+                            "company_name": "GenericIndia",
+                            "location": "India",
+                            "remote": True,
                             "url": "https://www.arbeitnow.com/view/402",
                             "tags": ["Java"],
-                            "description": "<p>Onsite Berlin</p>",
+                            "description": "<p>Generic remote</p>",
                             "created_at": 1796880000,
                         },
                     ]
@@ -332,19 +334,21 @@ class AtsScraperTests(unittest.TestCase):
 
         with patch("ats_scraper._fetch_json", side_effect=_fake_fetch_json):
             records = ats_scraper.fetch_all_ats_and_remote_jobs(
-                company_slugs=["razorpay", "chargebee", "zamp"]
+                company_slugs=["razorpay", "chargebee", "zamp"],
+                include_remote_feeds=True,
             )
 
-        self.assertEqual(len(records), 5)
+        self.assertEqual(len(records), 4)
         portals = {r["source_portal"] for r in records}
-        self.assertEqual(portals, {"greenhouse", "lever", "ashby", "arbeitnow", "remotive"})
+        self.assertEqual(portals, {"greenhouse", "lever", "ashby", "arbeitnow"})
         for rec in records:
+            self.assertIn("chennai", rec["location"].lower())
             self.assertEqual(
                 set(rec.keys()),
                 {"title", "company", "location", "apply_url", "source_portal", "posted_at", "description"},
             )
 
-    def test_scrape_all_jobs_integrates_ats_and_deduplicates_seen(self) -> None:
+    def test_scrape_all_jobs_integrates_ats_and_drops_non_chennai(self) -> None:
         ats_records = [
             ats_scraper.normalize_ats_job(
                 title="Associate Forward Deployed Engineer",
@@ -354,7 +358,16 @@ class AtsScraperTests(unittest.TestCase):
                 source_portal="lever",
                 posted_at="2026-12-10",
                 description="REST API integration, Postman, AWS CloudFront, Java.",
-            )
+            ),
+            ats_scraper.normalize_ats_job(
+                title="Forward Deployed Engineer",
+                company="OtherCityCo",
+                location="Bengaluru, India",
+                apply_url="https://jobs.lever.co/other/202",
+                source_portal="lever",
+                posted_at="2026-12-10",
+                description="REST API integration, Java.",
+            ),
         ]
         cfg = RadarConfig(
             search_terms=["Forward Deployed Engineer"],
@@ -375,6 +388,7 @@ class AtsScraperTests(unittest.TestCase):
 
         self.assertEqual(len(first_run), 1)
         self.assertEqual(first_run[0].site, "lever")
+        self.assertEqual(first_run[0].location, "Chennai, India")
         self.assertEqual(len(second_run), 0)
 
 

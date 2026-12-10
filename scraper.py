@@ -32,7 +32,7 @@ LOW_PAY_SUPPORT_PATTERN = re.compile(
 )
 
 CITY_ALIASES: dict[str, tuple[str, ...]] = {
-    "chennai": ("chennai",),
+    "chennai": ("chennai", "madras"),
     "bengaluru": ("bengaluru", "bangalore"),
     "bangalore": ("bengaluru", "bangalore"),
 }
@@ -193,10 +193,10 @@ def has_high_experience_requirement(text: str) -> bool:
 
 
 def is_allowed_location(job_location: str, configured_locations: list[str]) -> bool:
-    """Ensure job location aligns with strictly configured cities (Chennai / Bengaluru)."""
+    """Ensure job location strictly matches configured cities (Chennai)."""
     loc_lower = (job_location or "").lower().strip()
     if not loc_lower:
-        return True
+        return False
 
     allowed_tokens: set[str] = set()
     for target in configured_locations:
@@ -352,7 +352,7 @@ def _scrape_sites_resilient(
                 location,
                 site_exc,
             )
-        time.sleep(random.uniform(1.5, 3.5))
+        time.sleep(random.uniform(1.0, 2.0))
     return frames
 
 
@@ -377,7 +377,9 @@ def _normalize_ats_records(
             continue
 
         company = (rec.get("company") or "").strip() or "Unknown Company"
-        location = (rec.get("location") or "").strip() or "India"
+        location = (rec.get("location") or "").strip()
+        if not is_allowed_location(location, config.locations):
+            continue
         description = (rec.get("description") or "").strip()
         snippet = f"{title}\n{description[:1800]}"
 
@@ -434,11 +436,13 @@ def scrape_all_jobs(
     seen_title_company: set[tuple[str, str]] = set()
     collected: list[JobPosting] = []
 
-    # 1. Direct ATS career boards (Greenhouse, Lever, Ashby) + Arbeitnow / Remotive
+    # 1. Direct ATS career boards (Greenhouse, Lever, Ashby)
     if config.enable_ats_boards:
-        logger.info("Fetching direct ATS career boards and remote JSON feeds...")
+        logger.info("Fetching direct ATS career boards for Chennai...")
         try:
-            ats_raw = fetch_all_ats_and_remote_jobs()
+            ats_raw = fetch_all_ats_and_remote_jobs(
+                include_remote_feeds=config.enable_remote_feeds
+            )
             ats_postings = _normalize_ats_records(
                 ats_raw,
                 config=config,
@@ -446,9 +450,9 @@ def scrape_all_jobs(
                 seen_title_company=seen_title_company,
             )
             collected.extend(ats_postings)
-            logger.info("Collected %d new ATS/remote candidate jobs.", len(ats_postings))
+            logger.info("Collected %d new ATS candidate jobs.", len(ats_postings))
         except Exception as exc:
-            logger.warning("ATS/remote scraping skipped due to error: %s", exc)
+            logger.warning("ATS scraping skipped due to error: %s", exc)
 
     # 2. JobSpy portals (Indeed, Naukri, LinkedIn, Google, Glassdoor)
     for term in config.search_terms:
@@ -524,7 +528,7 @@ def scrape_all_jobs(
 
             collected.extend(batch)
             logger.info("Found %d new candidate jobs for '%s' (%s).", len(batch), term, location)
-            time.sleep(random.uniform(1.5, 3.5))
+            time.sleep(random.uniform(1.0, 2.0))
 
     collected.sort(key=lambda j: j.pre_score, reverse=True)
     return collected

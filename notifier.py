@@ -114,7 +114,7 @@ def _build_html_email(matches: list[MatchedJob], min_score: int, run_date: str) 
     return (
         f"<h2>[NEW JOB ALERT] Daily Job Radar — {html.escape(run_date)}</h2>"
         f"<p>Found <strong>{len(recommended)}</strong> new high-fit match(es) "
-        f"(score &gt;= {min_score}% in Chennai / Bengaluru / India-Remote):</p>"
+        f"(score &gt;= {min_score}% in Chennai):</p>"
         + "\n".join(cards)
     )
 

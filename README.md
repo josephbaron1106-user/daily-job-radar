@@ -88,9 +88,9 @@ It scrapes fresh job listings across **Indeed, LinkedIn, Naukri, and Google Jobs
    - **Discord:** `DISCORD_WEBHOOK_URL`
    - **Telegram:** `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`
 4. Open the **Actions** tab → **Daily Job Radar** → **Run workflow** to trigger your first cloud run immediately.
-   - The cloud backup schedule runs every **30 minutes** during peak Indian hiring hours (`*/30 3-14 * * *`).
-   - Locally on Windows, `run_radar_silent.vbs` + the `DailyJobRadar15Min` Task Scheduler job run every **15 minutes** from **8:30 AM to 10:30 PM** without opening a console window (logs are written to `data/radar.log`).
-   - Zero-spam alerts: emails/notifications are sent only when new unseen roles in **Chennai** or **Bengaluru** score **>= 75%**.
+   - The cloud schedule runs every **15 minutes** from **8:30 AM to 9:15 PM IST** (`*/15 3-15 * * *`) and commits `data/seen_jobs.json` back to `main` so you never get duplicate alerts.
+   - Locally on Windows, `run_radar_silent.vbs` + the `DailyJobRadar15Min` Task Scheduler job can also run in the background (logs are written to `data/radar.log`).
+   - Zero-spam alerts: emails/notifications are sent only when new unseen roles in **Chennai** score **>= 75%**.
    - Reports appear right inside the **Workflow Run Summary**, as downloadable artifacts (`daily-job-radar-reports`), and in `output/latest_digest.md`.
 
 ---

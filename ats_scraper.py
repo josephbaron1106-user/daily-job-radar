@@ -110,27 +110,14 @@ def is_relevant_role(title: str, description: str) -> bool:
 
 
 def is_target_ats_location(location: str, is_remote: bool = False) -> bool:
-    """Keep Chennai, Bengaluru/Bangalore, or India-accessible remote roles."""
+    """Strictly keep roles explicitly located in Chennai (including Chennai hybrid)."""
     loc = (location or "").lower().strip()
-    if any(city in loc for city in ("chennai", "bengaluru", "bangalore")):
-        return True
-    if "india" in loc and ("remote" in loc or is_remote or not any(
-        other in loc for other in ("hyderabad", "pune", "mumbai", "delhi", "noida", "gurugram", "gurgaon", "kolkata")
-    )):
-        return True
-    return False
+    return any(city in loc for city in ("chennai", "madras"))
 
 
 def is_india_remote_location(location: str, is_remote: bool = False) -> bool:
-    """Allow Chennai, Bengaluru, India, or genuinely global remote roles."""
-    loc = (location or "").lower().strip()
-    if any(city in loc for city in ("chennai", "bengaluru", "bangalore", "india")):
-        return True
-    if any(global_kw in loc for global_kw in ("worldwide", "anywhere", "global", "apac")):
-        return True
-    if is_remote and loc in {"", "remote"}:
-        return True
-    return False
+    """Strictly allow roles explicitly mentioning Chennai."""
+    return is_target_ats_location(location, is_remote=is_remote)
 
 
 def fetch_greenhouse_board(slug: str) -> list[dict[str, str]]:
@@ -342,8 +329,9 @@ def fetch_remotive_jobs() -> list[dict[str, str]]:
 
 def fetch_all_ats_and_remote_jobs(
     company_slugs: list[str] | None = None,
+    include_remote_feeds: bool = False,
 ) -> list[dict[str, str]]:
-    """Concurrently fetch openings across Greenhouse, Lever, Ashby, Arbeitnow, and Remotive."""
+    """Concurrently fetch Chennai openings across Greenhouse, Lever, and Ashby (plus optional feeds)."""
     slugs = company_slugs if company_slugs is not None else DEFAULT_COMPANY_SLUGS
     tasks: list[tuple[str, Any, tuple[Any, ...]]] = []
 
@@ -352,8 +340,9 @@ def fetch_all_ats_and_remote_jobs(
         tasks.append((f"lever:{slug}", fetch_lever_board, (slug,)))
         tasks.append((f"ashby:{slug}", fetch_ashby_board, (slug,)))
 
-    tasks.append(("arbeitnow", fetch_arbeitnow_jobs, ()))
-    tasks.append(("remotive", fetch_remotive_jobs, ()))
+    if include_remote_feeds:
+        tasks.append(("arbeitnow", fetch_arbeitnow_jobs, ()))
+        tasks.append(("remotive", fetch_remotive_jobs, ()))
 
     collected: list[dict[str, str]] = []
     with ThreadPoolExecutor(max_workers=6) as pool:

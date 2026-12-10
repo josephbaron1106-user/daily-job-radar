@@ -45,10 +45,9 @@ DEFAULT_SEARCH_TERMS = [
 
 DEFAULT_LOCATIONS = [
     "Chennai",
-    "Bengaluru",
 ]
 
-DEFAULT_SITES = ["indeed", "naukri", "linkedin", "google", "glassdoor"]
+DEFAULT_SITES = ["indeed", "naukri"]
 DEFAULT_FALLBACK_SITES: list[str] = []
 
 DEFAULT_EXCLUDE_TITLE_KEYWORDS = [
@@ -107,12 +106,13 @@ class RadarConfig:
     country_indeed: str = "India"
 
     results_per_query: int = 12
-    hours_old: int = 4
+    hours_old: int = 2
     min_match_score: int = 75
     max_ai_jobs: int = 25
     ai_batch_size: int = 5
     seen_retention_days: int = 60
     enable_ats_boards: bool = True
+    enable_remote_feeds: bool = False
     exclude_title_keywords: list[str] = field(
         default_factory=lambda: list(DEFAULT_EXCLUDE_TITLE_KEYWORDS)
     )
@@ -139,12 +139,13 @@ def load_config() -> RadarConfig:
         fallback_sites=_parse_csv_env("JOB_FALLBACK_SITES", DEFAULT_FALLBACK_SITES),
         country_indeed=os.getenv("COUNTRY_INDEED", "India").strip() or "India",
         results_per_query=_parse_int_env("RESULTS_PER_QUERY", 12),
-        hours_old=_parse_int_env("HOURS_OLD", 4),
+        hours_old=_parse_int_env("HOURS_OLD", 2),
         min_match_score=_parse_int_env("MIN_MATCH_SCORE", 75),
         max_ai_jobs=_parse_int_env("MAX_AI_JOBS", 25),
         ai_batch_size=_parse_int_env("AI_BATCH_SIZE", 5),
         seen_retention_days=_parse_int_env("SEEN_RETENTION_DAYS", 60),
         enable_ats_boards=os.getenv("ENABLE_ATS_BOARDS", "true").strip().lower() != "false",
+        enable_remote_feeds=os.getenv("ENABLE_REMOTE_FEEDS", "false").strip().lower() == "true",
         exclude_title_keywords=_parse_csv_env(
             "EXCLUDE_TITLE_KEYWORDS", DEFAULT_EXCLUDE_TITLE_KEYWORDS
         ),

@@ -82,8 +82,8 @@ def format_markdown_digest(
     lines = [
         f"# Daily Job Radar — {run_date}",
         "",
-        "- **Candidate:** Joseph Baron (Track 1: Java 21 / Spring Boot / React | Track 2: AI Forward Deployed Engineer)",
-        "- **Target Cities:** Chennai & Bengaluru (8–10+ LPA, 0–2 yrs)",
+        "- **Candidate:** Joseph Baron (Track 1: Java 21 / Spring Boot / React | Track 2: FDE / API Integration)",
+        "- **Target City:** Chennai only (onsite / Chennai hybrid, 8–10+ LPA, 0–2 yrs)",
         f"- **New Candidates Scraped:** {total_scraped}",
         f"- **Evaluated:** {len(matches)}",
         f"- **Strong Alerts (>= {min_score}%):** {len(recommended)}",

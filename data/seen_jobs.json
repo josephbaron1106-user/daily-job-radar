@@ -348,5 +348,589 @@
     "company": "Clann Staffing",
     "score": 30,
     "url": "https://in.indeed.com/viewjob?jk=85d574ae196d9af0"
+  },
+  "024ed39a43e2e1e1": {
+    "first_seen": "2026-12-10T06:18:23+00:00",
+    "title": "Java Developer",
+    "company": "Novotree Minds Consulting",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 95,
+    "url": "https://www.naukri.com/job-listings-java-developer-novotree-minds-consulting-bengaluru-6-to-8-years-101226013207"
+  },
+  "6aadbf15989dd758": {
+    "first_seen": "2026-12-10T06:18:23+00:00",
+    "title": "Application Developer-Cloud FullStack",
+    "company": "IBM",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 95,
+    "url": "https://www.linkedin.com/jobs/view/4498366650"
+  },
+  "b791b8051a41efee": {
+    "first_seen": "2026-12-10T06:18:23+00:00",
+    "title": "Full Stack Developer",
+    "company": "TigerTrust",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 90,
+    "url": "https://www.linkedin.com/jobs/view/4498372359"
+  },
+  "4d693519f82689cf": {
+    "first_seen": "2026-12-10T06:18:23+00:00",
+    "title": "Software Engineer",
+    "company": "Akkodis",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 85,
+    "url": "https://www.linkedin.com/jobs/view/4498368634"
+  },
+  "a609d119b8245191": {
+    "first_seen": "2026-12-10T06:18:23+00:00",
+    "title": "Fullstack Developer",
+    "company": "Edroy Consigliere",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 85,
+    "url": "https://www.naukri.com/job-listings-fullstack-developer-edroy-consigliere-chennai-bengaluru-mumbai-all-areas-2-to-7-years-101226013082"
+  },
+  "d589c1415f2c1a0a": {
+    "first_seen": "2026-12-10T06:18:23+00:00",
+    "title": "Engineer II, Software",
+    "company": "Thermo Fisher Scientific",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 85,
+    "url": "https://www.linkedin.com/jobs/view/4492300777"
+  },
+  "3cf93103f570add3": {
+    "first_seen": "2026-12-10T06:18:23+00:00",
+    "title": "GenAI Engineer",
+    "company": "LTM",
+    "track": "[TRACK 2: FDE]",
+    "score": 80,
+    "url": "https://www.naukri.com/job-listings-genai-engineer-ltm-hyderabad-pune-bengaluru-5-to-8-years-101226012737"
+  },
+  "4c337e2ef474cb52": {
+    "first_seen": "2026-12-10T06:18:23+00:00",
+    "title": "Product Engineer(Adv+Elite) Development Engineering-Husky (India), Chennai",
+    "company": "Husky Technologies",
+    "track": "[TRACK 2: FDE]",
+    "score": 78,
+    "url": "https://www.linkedin.com/jobs/view/4500646601"
+  },
+  "32ac053ea605a4cf": {
+    "first_seen": "2026-12-10T06:18:23+00:00",
+    "title": "Java Full Stack Developer",
+    "company": "Infosys",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 70,
+    "url": "https://www.naukri.com/job-listings-java-full-stack-developer-infosys-hyderabad-chennai-bengaluru-5-to-10-years-171126032499"
+  },
+  "2211b3ba897aec36": {
+    "first_seen": "2026-12-10T06:18:23+00:00",
+    "title": "Telecom Software Developer / Engineer",
+    "company": "Adaptpa Technologies",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 70,
+    "url": "https://www.naukri.com/job-listings-telecom-software-developer-engineer-adaptpa-technologies-chennai-4-to-7-years-101226013920"
+  },
+  "316711bf3524b1d0": {
+    "first_seen": "2026-12-10T06:18:23+00:00",
+    "title": "Software Engineer",
+    "company": "Velankani Electronics",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 65,
+    "url": "https://www.naukri.com/job-listings-software-engineer-velankani-electronics-hyderabad-chennai-bengaluru-4-to-9-years-230926015100"
+  },
+  "ae61fd72d424f890": {
+    "first_seen": "2026-12-10T06:18:23+00:00",
+    "title": "AI/ML Engineer-Generative AI & Azure LLM",
+    "company": "Lecan Solutions",
+    "track": "[TRACK 2: FDE]",
+    "score": 55,
+    "url": "https://www.naukri.com/job-listings-ai-ml-engineer-generative-ai-azure-llm-lecan-solutions-hyderabad-chennai-bengaluru-7-to-12-years-171126027132"
+  },
+  "03c3955fe75115d6": {
+    "first_seen": "2026-12-10T06:18:23+00:00",
+    "title": "Sas Developer",
+    "company": "Movate Technologies",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 35,
+    "url": "https://www.naukri.com/job-listings-sas-developer-movate-technologies-chennai-2-to-7-years-101226014572"
+  },
+  "9f485e6c9e96d181": {
+    "first_seen": "2026-12-10T06:18:23+00:00",
+    "title": "Python Fullstack Developer",
+    "company": "Tech Mahindra",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 30,
+    "url": "https://www.naukri.com/job-listings-python-fullstack-developer-tech-mahindra-bengaluru-4-to-7-years-101226014530"
+  },
+  "89fbecf53dfb7521": {
+    "first_seen": "2026-12-10T06:18:23+00:00",
+    "title": "Data Analyst",
+    "company": "Acuity Analytics",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 30,
+    "url": "https://www.naukri.com/job-listings-data-analyst-acuity-analytics-bengaluru-8-to-12-years-101226013521"
+  },
+  "0acd87c02541d351": {
+    "first_seen": "2026-12-10T06:18:23+00:00",
+    "title": "Gcp Data Engineer - Minimum 8 Years of Experience - Virtual Interview",
+    "company": "HCLTech",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 20,
+    "url": "https://www.naukri.com/job-listings-gcp-data-engineer-minimum-8-years-of-experience-virtual-interview-hcltech-hyderabad-chennai-bengaluru-8-to-13-years-101226014627"
+  },
+  "c4f918945c8e51d7": {
+    "first_seen": "2026-12-10T06:18:23+00:00",
+    "title": "Junior Accounts Officer",
+    "company": "Synmac Consultants Pvt. Ltd.",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 10,
+    "url": "https://www.naukri.com/job-listings-junior-accounts-officer-synmac-consultants-pvt-ltd-chennai-delhi-ncr-0-to-5-years-101226013033"
+  },
+  "c32b72bfc80d3b35": {
+    "first_seen": "2026-12-10T06:18:23+00:00",
+    "title": "Junior Administrator",
+    "company": "Phantom Digital Effects",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 10,
+    "url": "https://www.naukri.com/job-listings-junior-administrator-phantom-digital-effects-chennai-0-to-2-years-101226012689"
+  },
+  "8943701949bff2b8": {
+    "first_seen": "2026-12-10T06:18:23+00:00",
+    "title": "Technical Recruiter",
+    "company": "Hurix",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 10,
+    "url": "https://www.naukri.com/job-listings-technical-recruiter-hurix-pune-chennai-mumbai-all-areas-3-to-8-years-101226011976"
+  },
+  "043305ae75080e7e": {
+    "first_seen": "2026-12-10T06:18:23+00:00",
+    "title": "Junior creative producer",
+    "company": "7D Design",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 5,
+    "url": "https://www.naukri.com/job-listings-junior-creative-producer-7d-design-bengaluru-1-to-3-years-101226014229"
+  },
+  "de3b8c0d78b7f083": {
+    "first_seen": "2026-12-10T06:18:23+00:00",
+    "title": "Mechanical Assembly Technician",
+    "company": "Perfint Healthcare",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 5,
+    "url": "https://www.naukri.com/job-listings-mechanical-assembly-technician-perfint-healthcare-chennai-1-to-3-years-101226013049"
+  },
+  "5eef0fb23994bf56": {
+    "first_seen": "2026-12-10T06:18:23+00:00",
+    "title": "Junior Accountant- Freshers/Experienced",
+    "company": "Synmac Consultants Pvt. Ltd.",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 0,
+    "url": "https://www.naukri.com/job-listings-junior-accountant-freshers-experienced-synmac-consultants-pvt-ltd-chennai-delhi-ncr-0-to-5-years-101226012462"
+  },
+  "f499f3f2472c1c6a": {
+    "first_seen": "2026-12-10T06:18:23+00:00",
+    "title": "Junior Mechanical Engineer",
+    "company": "Varite",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 0,
+    "url": "https://www.naukri.com/job-listings-junior-mechanical-engineer-varite-bengaluru-2-to-4-years-101226012501"
+  },
+  "047c72f00c20d732": {
+    "first_seen": "2026-12-10T08:57:13+00:00",
+    "title": "Software Engineering Specialist",
+    "company": "BT",
+    "track": "[TRACK 2: FDE]",
+    "score": 100,
+    "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010349244808"
+  },
+  "a065f18b0c17b29f": {
+    "first_seen": "2026-12-10T08:57:13+00:00",
+    "title": "Consultant Software Engineer - Java",
+    "company": "Société Générale",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 100,
+    "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010349725729"
+  },
+  "7a393d18fdc9a3b9": {
+    "first_seen": "2026-12-10T08:57:13+00:00",
+    "title": "Full-Stack Developer",
+    "company": "Fluence International, Inc.",
+    "track": "[TRACK 2: FDE]",
+    "score": 100,
+    "url": "https://remotive.com/remote-jobs/software-development/full-stack-developer-2091165"
+  },
+  "1718df311d3c3020": {
+    "first_seen": "2026-12-10T08:57:13+00:00",
+    "title": "Java Backend Developer",
+    "company": "ACL Digital",
+    "track": "[TRACK 2: FDE]",
+    "score": 99,
+    "url": "https://www.linkedin.com/jobs/view/4498379316"
+  },
+  "bbeb49671664cfe8": {
+    "first_seen": "2026-12-10T08:57:13+00:00",
+    "title": "Forward Deployed Engineer, India",
+    "company": "Telnyx",
+    "track": "[TRACK 2: FDE]",
+    "score": 98,
+    "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010349826485"
+  },
+  "32d05e6bb99bb883": {
+    "first_seen": "2026-12-10T08:57:13+00:00",
+    "title": "Customer and Partner Solutions Engineering Intern, BS/MS, Summer 2027 (English)",
+    "company": "Google",
+    "track": "[TRACK 2: FDE]",
+    "score": 95,
+    "url": "https://www.linkedin.com/jobs/view/4498393620"
+  },
+  "a5d088933fb830fa": {
+    "first_seen": "2026-12-10T08:57:13+00:00",
+    "title": "Oracle EPM Planning Developer, VP",
+    "company": "National Westminster Bank PLC",
+    "track": "[TRACK 2: FDE]",
+    "score": 91,
+    "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010349134638"
+  },
+  "3a7009d4a6d9405d": {
+    "first_seen": "2026-12-10T08:57:13+00:00",
+    "title": "Backend Engineer 4A",
+    "company": "Genpact India Pvt. Ltd.",
+    "track": "[TRACK 2: FDE]",
+    "score": 87,
+    "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010349429028"
+  },
+  "ce4bd2f404ff3d00": {
+    "first_seen": "2026-12-10T08:57:13+00:00",
+    "title": "Full Stack Developer",
+    "company": "Clann Staffing",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 85,
+    "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010349255340"
+  },
+  "893bd34592bb0013": {
+    "first_seen": "2026-12-10T08:57:13+00:00",
+    "title": "Full Stack Developer",
+    "company": "SecPod Careers",
+    "track": "[TRACK 2: FDE]",
+    "score": 82,
+    "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010350202087"
+  },
+  "6f18c9b72291226b": {
+    "first_seen": "2026-12-10T08:57:13+00:00",
+    "title": "Forward Deployed Engineer",
+    "company": "TechGrove by Banyan Software",
+    "track": "[TRACK 2: FDE]",
+    "score": 77,
+    "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010349846727"
+  },
+  "caef69c8b75a5487": {
+    "first_seen": "2026-12-10T08:57:13+00:00",
+    "title": "Solutions Engineer (EMEA Shift)",
+    "company": "Glean",
+    "track": "[TRACK 2: FDE]",
+    "score": 76,
+    "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010349835911"
+  },
+  "ddf5ad4b5d2ecf14": {
+    "first_seen": "2026-12-10T08:57:13+00:00",
+    "title": "Full Stack Developer (Java + Angular)",
+    "company": "Clann Staffing",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 72,
+    "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010349117724"
+  },
+  "62d6fc24c3578536": {
+    "first_seen": "2026-12-10T08:57:13+00:00",
+    "title": "Software Engineer Test - III",
+    "company": "Veeam Software",
+    "track": "[TRACK 2: FDE]",
+    "score": 60,
+    "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010349665599"
+  },
+  "22f7ff0bb051525c": {
+    "first_seen": "2026-12-10T08:57:13+00:00",
+    "title": "Forward Deployment Engineer",
+    "company": "SambaNova",
+    "track": "[TRACK 2: FDE]",
+    "score": 59,
+    "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010349830483"
+  },
+  "bbb040fea81c1059": {
+    "first_seen": "2026-12-10T08:57:13+00:00",
+    "title": "AI Engineer",
+    "company": "Flexiple",
+    "track": "[TRACK 2: FDE]",
+    "score": 52,
+    "url": "https://www.linkedin.com/jobs/view/4500658437"
+  },
+  "ede0a17812c6a5c7": {
+    "first_seen": "2026-12-10T08:57:13+00:00",
+    "title": "Intelligent Automation Developer/ RPA Developer",
+    "company": "5100 Kyndryl Solutions Private Limited",
+    "track": "[TRACK 2: FDE]",
+    "score": 47,
+    "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010349421621"
+  },
+  "3d842b8366785601": {
+    "first_seen": "2026-12-10T08:57:13+00:00",
+    "title": "Java Full Stack Developer - Java + React",
+    "company": "Advance Career Solutions",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 43,
+    "url": "https://www.naukri.com/job-listings-java-full-stack-developer-java-react-advance-career-solutions-hyderabad-chennai-bengaluru-7-to-12-years-101226015352"
+  },
+  "24fd2a17b68838f7": {
+    "first_seen": "2026-12-10T08:57:13+00:00",
+    "title": "Job opening with MNC_Java fullstack(React)",
+    "company": "Sbase Technologies",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 43,
+    "url": "https://www.naukri.com/job-listings-opening-with-mnc-java-fullstack-react-sbase-technologies-hyderabad-bengaluru-6-to-11-years-101226019694"
+  },
+  "0bffe5a7cbe384cd": {
+    "first_seen": "2026-12-10T08:57:13+00:00",
+    "title": "Site Reliability Engineer, AVP",
+    "company": "National Westminster Bank PLC",
+    "track": "[TRACK 2: FDE]",
+    "score": 40,
+    "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010349418936"
+  },
+  "5c936897818d0fa1": {
+    "first_seen": "2026-12-10T08:57:13+00:00",
+    "title": "Forward AI Engineer - Agentic AI",
+    "company": "Avathon",
+    "track": "[TRACK 2: FDE]",
+    "score": 38,
+    "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010349835306"
+  },
+  "7aabd0700a0037c5": {
+    "first_seen": "2026-12-10T08:57:13+00:00",
+    "title": "Site Reliability Engineering Professional",
+    "company": "BT",
+    "track": "[TRACK 2: FDE]",
+    "score": 35,
+    "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010349244881"
+  },
+  "2eb33fa20ca0bdb6": {
+    "first_seen": "2026-12-10T08:57:13+00:00",
+    "title": "AI Platform Ops Engineer (Colombo-based)",
+    "company": "DataArt",
+    "track": "[TRACK 2: FDE]",
+    "score": 35,
+    "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010349139469"
+  },
+  "d259bb7d8c7a9d63": {
+    "first_seen": "2026-12-10T08:57:13+00:00",
+    "title": "Agentic AI Engineer II",
+    "company": "HCLTech",
+    "track": "[TRACK 2: FDE]",
+    "score": 29,
+    "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010349220904"
+  },
+  "bb5fa96a196ec795": {
+    "first_seen": "2026-12-10T08:57:13+00:00",
+    "title": "GWS Engineer",
+    "company": "66degrees",
+    "track": "[TRACK 2: FDE]",
+    "score": 27,
+    "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010349833199"
+  },
+  "5aaa1d2ed3f260d4": {
+    "first_seen": "2026-12-10T09:05:57+00:00",
+    "title": "Full Stack Modernization Engineer (Java, Spring Boot & React)",
+    "company": "5100 Kyndryl Solutions Private Limited",
+    "track": "[TRACK 2: FDE]",
+    "score": 100,
+    "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010350222440"
+  },
+  "23f539ba409fa24c": {
+    "first_seen": "2026-12-10T09:05:57+00:00",
+    "title": "Software Engineering Professional",
+    "company": "BT",
+    "track": "[TRACK 2: FDE]",
+    "score": 100,
+    "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010349244594"
+  },
+  "46395d54a0b2e2e3": {
+    "first_seen": "2026-12-10T09:05:57+00:00",
+    "title": "Cloud Deployment Engineer / Infrastructure Engineer",
+    "company": "5100 Kyndryl Solutions Private Limited",
+    "track": "[TRACK 2: FDE]",
+    "score": 100,
+    "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010349421613"
+  },
+  "046219c010fda550": {
+    "first_seen": "2026-12-10T09:05:57+00:00",
+    "title": "Software Development Engineer – Intern",
+    "company": "CLO Virtual Fashion",
+    "track": "[TRACK 2: FDE]",
+    "score": 98,
+    "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010349266273"
+  },
+  "eee57793d92f6811": {
+    "first_seen": "2026-12-10T09:05:57+00:00",
+    "title": "Backend Engineer 4A",
+    "company": "Genpact India Pvt. Ltd.",
+    "track": "[TRACK 2: FDE]",
+    "score": 87,
+    "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010350282840"
+  },
+  "9ce0c6596a70a15b": {
+    "first_seen": "2026-12-10T09:05:57+00:00",
+    "title": "Site Reliability Engineer, AVP",
+    "company": "National Westminster Bank PLC",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 83,
+    "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010349418929"
+  },
+  "d19d66e6fa0d8e4b": {
+    "first_seen": "2026-12-10T09:05:57+00:00",
+    "title": "Digital Solutions Engineer",
+    "company": "ZEISS India",
+    "track": "[TRACK 2: FDE]",
+    "score": 68,
+    "url": "https://www.linkedin.com/jobs/view/4498374864"
+  },
+  "015251e1ea4c0671": {
+    "first_seen": "2026-12-10T09:05:57+00:00",
+    "title": "Frontend Engineer - II",
+    "company": "DexCare",
+    "track": "[TRACK 2: FDE]",
+    "score": 62,
+    "url": "https://www.linkedin.com/jobs/view/4498375804"
+  },
+  "600b6697328749c1": {
+    "first_seen": "2026-12-10T09:05:57+00:00",
+    "title": "AI Agent Engineer",
+    "company": "Success Pact",
+    "track": "[TRACK 2: FDE]",
+    "score": 56,
+    "url": "https://www.linkedin.com/jobs/view/4498389762"
+  },
+  "d3b6d931df631376": {
+    "first_seen": "2026-12-10T09:05:57+00:00",
+    "title": "Platform Integration Engineer (API & Enterprise Systems)",
+    "company": "Skill demand energy",
+    "track": "[TRACK 2: FDE]",
+    "score": 36,
+    "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010349279034"
+  },
+  "22c6d3441cd5d16a": {
+    "first_seen": "2026-12-10T09:05:57+00:00",
+    "title": "Software Engineer",
+    "company": "Ford Motor Company",
+    "track": "[TRACK 2: FDE]",
+    "score": 35,
+    "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010349668959"
+  },
+  "0e4fa8b776ecc912": {
+    "first_seen": "2026-12-10T09:05:57+00:00",
+    "title": "Intern",
+    "company": "IQVIA",
+    "track": "[TRACK 2: FDE]",
+    "score": 35,
+    "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010349271735"
+  },
+  "7a356c6f76f94ba8": {
+    "first_seen": "2026-12-10T09:05:57+00:00",
+    "title": "3DEXPERIENCE Developer",
+    "company": "Mahindra & Mahindra Ltd",
+    "track": "[TRACK 2: FDE]",
+    "score": 35,
+    "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010349158151"
+  },
+  "c09c7d3124302f08": {
+    "first_seen": "2026-12-10T09:05:57+00:00",
+    "title": "Implementation-Conversion Analyst II",
+    "company": "FIS Global",
+    "track": "[TRACK 2: FDE]",
+    "score": 35,
+    "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010349484601"
+  },
+  "a421a73329258354": {
+    "first_seen": "2026-12-10T09:05:57+00:00",
+    "title": "Android Framework Developer",
+    "company": "Persistent",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 30,
+    "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010349408441"
+  },
+  "fb223526180e5db9": {
+    "first_seen": "2026-12-10T09:05:57+00:00",
+    "title": "Intermediate Applications Developer- C#",
+    "company": "UPS",
+    "track": "[TRACK 2: FDE]",
+    "score": 30,
+    "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010349291538"
+  },
+  "af89619d2a73383c": {
+    "first_seen": "2026-12-10T09:05:57+00:00",
+    "title": "Software Engineer II A - GBS IND",
+    "company": "Bank of America",
+    "track": "[TRACK 2: FDE]",
+    "score": 29,
+    "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010349636816"
+  },
+  "4573ade9ea629da6": {
+    "first_seen": "2026-12-10T09:05:57+00:00",
+    "title": "Sales Engineer",
+    "company": "Artemis",
+    "track": "[TRACK 2: FDE]",
+    "score": 27,
+    "url": "https://www.arbeitnow.com/jobs/companies/artemis/remote-sales-engineer-101340"
+  },
+  "7f6227fe81edf175": {
+    "first_seen": "2026-12-10T09:05:57+00:00",
+    "title": "Java Full Stack Developer - GenAI Systems",
+    "company": "Crisil",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 26,
+    "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010349721951"
+  },
+  "cb97a0126653754a": {
+    "first_seen": "2026-12-10T09:05:57+00:00",
+    "title": "Java Full Stack Engineers",
+    "company": "Zensar Technologies",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 26,
+    "url": "https://www.linkedin.com/jobs/view/4498353322"
+  },
+  "3511941eacbc510c": {
+    "first_seen": "2026-12-10T09:05:57+00:00",
+    "title": "Infrastructure Transformation",
+    "company": "Infosys Limited",
+    "track": "[TRACK 2: FDE]",
+    "score": 26,
+    "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010349481670"
+  },
+  "b76deda887c38e22": {
+    "first_seen": "2026-12-10T09:05:57+00:00",
+    "title": "AI-Native Software Engineer",
+    "company": "Contentstack",
+    "track": "[TRACK 2: FDE]",
+    "score": 23,
+    "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010349823025"
+  },
+  "74769d10b716671c": {
+    "first_seen": "2026-12-10T09:05:57+00:00",
+    "title": "AI Native Account Executive, Compute",
+    "company": "Fal Ai",
+    "track": "[TRACK 2: FDE]",
+    "score": 20,
+    "url": "https://www.arbeitnow.com/jobs/companies/fal-ai/remote-ai-native-account-executive-compute-457685"
+  },
+  "3397fe73b128acff": {
+    "first_seen": "2026-12-10T09:05:57+00:00",
+    "title": "Solutions Engineer",
+    "company": "Citi",
+    "track": "[TRACK 2: FDE]",
+    "score": 20,
+    "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010349338497"
+  },
+  "76c0d8695a8f44dd": {
+    "first_seen": "2026-12-10T09:05:57+00:00",
+    "title": "Test Engineer",
+    "company": "ZEISS Group",
+    "track": "[TRACK 2: FDE]",
+    "score": 20,
+    "url": "https://www.glassdoor.co.in/job-listing/j?jl=1010350293110"
   }
 }

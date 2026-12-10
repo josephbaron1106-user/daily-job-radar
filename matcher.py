@@ -285,7 +285,7 @@ def _build_batch_prompt(resume_text: str, jobs: list[JobPosting]) -> str:
 
     return (
         "You are a ruthless, high-precision technical recruiter and career strategist for a 2026 B.Sc. IT graduate in India.\n"
-        "Evaluate each job posting strictly against TWO target tracks in Chennai, Bengaluru, or India-Remote:\n\n"
+        "Evaluate each job posting strictly against TWO target tracks in Chennai (onsite or Chennai-based hybrid):\n\n"
         "1. TRACK 1: JAVA FULL STACK\n"
         "   - Core stack: Java 21, Spring Boot, React.js, REST APIs, MySQL, AWS.\n"
         "2. TRACK 2: FDE (Forward Deployed Engineer / Solutions / Implementation / Integration Engineer)\n"
@@ -294,9 +294,9 @@ def _build_batch_prompt(resume_text: str, jobs: list[JobPosting]) -> str:
         "- REJECT (score <= 40, fit_level='Low Fit'):\n"
         "  * Any role requiring 3+ years of mandatory full-time experience.\n"
         "  * Any low-paying IT support, helpdesk, L1/L2 production support, BPO, QA manual testing, or mass-hiring service-desk role likely below 8 LPA.\n"
-        "  * Any role outside Chennai, Bengaluru, or India-Remote.\n"
+        "  * Any role NOT located in Chennai (reject Bengaluru, Hyderabad, Pune, or generic non-Chennai remote roles).\n"
         "- PRIORITIZE (score 75-98, fit_level='Strong Fit' or 'Good Fit'):\n"
-        "  * Product startups, AI-native startups, and Global Capability Centers (GCCs) in Chennai and Bengaluru likely offering 8 to 10+ LPA for entry-level/junior builders (0-2 years).\n"
+        "  * Product startups, AI-native startups, and Global Capability Centers (GCCs) in Chennai likely offering 8 to 10+ LPA for entry-level/junior builders (0-2 years).\n"
         "  * Roles matching Track 1 or Track 2 where the candidate's internships (REST APIs, Postman, Razorpay integration, CORS/payload/DNS troubleshooting, AWS CloudFront deployment, Java 21/Spring Boot/React/MySQL) directly transfer.\n\n"
         "OUTPUT REQUIREMENTS PER JOB:\n"
         "- track: Choose exactly 'TRACK 1: JAVA FULL STACK' or 'TRACK 2: FDE'.\n"
