@@ -1,0 +1,50 @@
+JOSEPH BARON
+Full Stack Developer | Java 21 • Spring Boot • React.js • REST APIs • MySQL • AWS
+Puducherry, India | +91 6383371064 | josephbaron1106@gmail.com
+LinkedIn: https://www.linkedin.com/in/joseph-baron-54b6433a7
+GitHub: https://github.com/josephbaron1106-user
+Portfolio: https://joseph-baron-portfolio.vercel.app
+
+PROFESSIONAL SUMMARY
+Full Stack Developer with hands-on internship and project experience building responsive React.js interfaces and Java 21 / Spring Boot REST APIs backed by MySQL. Experienced in layered backend architecture, CRUD workflows, API testing with Postman, Git/GitHub, Maven, Docker basics, and AWS CloudFront deployment. Built a payment-enabled e-commerce platform with Razorpay integration and an AI Question Generator for role-specific interview preparation. Strong foundation in OOP, DSA, debugging, and agile collaboration.
+
+TECHNICAL SKILLS
+Programming: Java 21, Core Java, OOP, Collections, Exception Handling, JavaScript (ES6+), SQL, HTML5, CSS3
+Frontend: React.js, Component-Based UI, State Management, Responsive Design, REST API Integration
+Backend: Spring Boot, Spring MVC, Spring Data JPA, Hibernate, RESTful Web Services, JSON, CRUD, Role-Based Access
+Databases: MySQL, Schema Normalization, Joins, DDL/DML, MongoDB
+Cloud / Tools: AWS CloudFront, Vercel, Render, Railway, Docker (Basics), Git, GitHub, Maven, npm, Postman, Razorpay API
+Core: Data Structures & Algorithms, Controller-Service-Repository Architecture, Microservices (Basics), Agile, Code Reviews, Debugging
+
+PROFESSIONAL EXPERIENCE
+Java Full Stack Developer Intern — Code Read Software Training Academy
+Kumbakonam, India | Jun 2026 – Nov 2026
+• Built end-to-end web modules using React.js, Java, Spring Boot, and Spring MVC, organizing backend code with Controller-Service-Repository layers.
+• Implemented REST API endpoints for CRUD workflows, JSON request/response handling, HTTP mappings, and input validation to support reliable data operations.
+• Designed normalized MySQL tables with primary/foreign-key relationships and SQL queries to persist application data.
+• Validated API behavior in Postman, checking status codes, payload structures, and parameter handling; used Maven and Git in team code-review workflows.
+
+Cloud Full Stack Developer Intern — Diafoni Technology Services Private Limited
+Remote / Hybrid | Jan 2026 – Mar 2026 | Team Hierrankers | Live: https://d3noyur70tays0.cloudfront.net
+• Co-developed a Java full-stack AI Question Generator that produces role-specific interview questions and answers from user-provided job descriptions.
+• Connected React.js views to backend REST endpoints, managed client-side response state, and resolved CORS and payload-structure issues with the team.
+• Deployed frontend assets through AWS CloudFront and verified hosting, public DNS routing, and application accessibility.
+
+TECHNICAL PROJECTS
+Flowra — Full-Stack E-Commerce Web Application | Live: https://flowra-frontend-lemon.vercel.app
+Stack: React.js, JavaScript, Java, Spring Boot, Spring Data JPA, Hibernate, MySQL, Razorpay API, Git, Vercel CI/CD
+• Built product catalog, shopping cart, and role-based User/Admin interfaces for an e-commerce workflow.
+• Developed Spring Boot services and REST APIs for inventory, product filtering, cart operations, and order lifecycle management using normalized MySQL entities.
+• Integrated Razorpay checkout and payment-verification callbacks; deployed the React client on Vercel with GitHub-based continuous deployment.
+
+AI Question Generator — Full-Stack Interview Preparation Application
+Stack: Java, React.js, REST APIs, AWS CloudFront
+• Co-developed an application that generates role-specific interview questions and answers from submitted job descriptions, connecting React.js screens with Java backend services.
+• Contributed to API integration, client-side response rendering, troubleshooting CORS and payload mismatches, and AWS CloudFront deployment.
+
+EDUCATION & CERTIFICATION
+B.Sc. Information Technology — Saradha Gangadharan College, Puducherry | Graduated 2026
+Certification: IBM SkillsBuild – Artificial Intelligence Fundamentals
+
+LANGUAGES
+English (Fluent) | Tamil (Proficient) | French (Basic)
