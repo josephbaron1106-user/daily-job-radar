@@ -1028,5 +1028,53 @@
     "track": "[TRACK 2: FDE]",
     "score": 20,
     "url": "https://www.linkedin.com/jobs/view/4500832908"
+  },
+  "713aacb84076aace": {
+    "first_seen": "2026-12-11T18:59:12+00:00",
+    "title": "Forward Deployed Engineer IRC300057",
+    "company": "GlobalLogic",
+    "track": "[TRACK 2: FDE]",
+    "score": 95,
+    "url": "https://www.linkedin.com/jobs/view/4448517852"
+  },
+  "40d631e5c5b75e94": {
+    "first_seen": "2026-12-11T18:59:12+00:00",
+    "title": "Java and Spring Boot Developer",
+    "company": "Citi",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 92,
+    "url": "https://www.linkedin.com/jobs/view/4500168744"
+  },
+  "093889191e3b7b27": {
+    "first_seen": "2026-12-11T18:59:12+00:00",
+    "title": "Cyber GPS - DT&P - ForgeRock - Consultant",
+    "company": "Deloitte",
+    "track": "[TRACK 2: FDE]",
+    "score": 65,
+    "url": "https://www.linkedin.com/jobs/view/4500180430"
+  },
+  "128e8e3fba8040ff": {
+    "first_seen": "2026-12-11T18:59:12+00:00",
+    "title": "Python Developer",
+    "company": "Citi",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 65,
+    "url": "https://www.linkedin.com/jobs/view/4500169641"
+  },
+  "93aae5a28faf8a24": {
+    "first_seen": "2026-12-11T18:59:12+00:00",
+    "title": "Software Engineer (IV) - Premium Engineer II",
+    "company": "TekWissen India",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 35,
+    "url": "https://www.linkedin.com/jobs/view/4500026912"
+  },
+  "b373f659eb4fbffb": {
+    "first_seen": "2026-12-11T18:59:12+00:00",
+    "title": "Core Java Backend Developer - Assistant Vice President",
+    "company": "Citi",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 30,
+    "url": "https://www.linkedin.com/jobs/view/4492509880"
   }
 }
