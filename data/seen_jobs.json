@@ -1076,5 +1076,29 @@
     "track": "[TRACK 1: JAVA FULL STACK]",
     "score": 30,
     "url": "https://www.linkedin.com/jobs/view/4492509880"
+  },
+  "83d69a0c3d65053f": {
+    "first_seen": "2026-12-12T17:40:50+00:00",
+    "title": "Data Engineer-Data Platforms-AWS",
+    "company": "IBM",
+    "track": "[TRACK 2: FDE]",
+    "score": 65,
+    "url": "https://www.linkedin.com/jobs/view/4492306411"
+  },
+  "c77b8645af93c60e": {
+    "first_seen": "2026-12-12T17:40:50+00:00",
+    "title": "Java Applications Development - Vice President",
+    "company": "Citi",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 30,
+    "url": "https://www.linkedin.com/jobs/view/4492862220"
+  },
+  "e425c11f789fbfa2": {
+    "first_seen": "2026-12-12T17:40:50+00:00",
+    "title": "I.T. Systems Administrator- Husky (India) Chennai",
+    "company": "Husky Technologies",
+    "track": "[TRACK 2: FDE]",
+    "score": 20,
+    "url": "https://www.linkedin.com/jobs/view/4500577879"
   }
 }
