@@ -1260,5 +1260,29 @@
     "track": "[TRACK 2: FDE]",
     "score": 20,
     "url": "https://www.linkedin.com/jobs/view/4501981968"
+  },
+  "9d898f7ac2a7fdd2": {
+    "first_seen": "2026-12-15T22:34:47+00:00",
+    "title": "AI Platform Engineering (B2B Integration)",
+    "company": "Foundrings LLP",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 85,
+    "url": "https://www.linkedin.com/jobs/view/4502762215"
+  },
+  "9cddea7e8fc039f0": {
+    "first_seen": "2026-12-15T22:34:47+00:00",
+    "title": "Python Software Engineer",
+    "company": "Glencore",
+    "track": "[TRACK 2: FDE]",
+    "score": 35,
+    "url": "https://www.linkedin.com/jobs/view/4496214882"
+  },
+  "8b0e44b47b456ec4": {
+    "first_seen": "2026-12-15T22:34:47+00:00",
+    "title": "Business Development Representative",
+    "company": "eGrove Systems",
+    "track": "[TRACK 2: FDE]",
+    "score": 10,
+    "url": "https://www.linkedin.com/jobs/view/4501818939"
   }
 }
