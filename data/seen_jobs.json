@@ -1468,5 +1468,69 @@
     "track": "[TRACK 2: FDE]",
     "score": 10,
     "url": "https://www.linkedin.com/jobs/view/4501659413"
+  },
+  "4211ee55caf7b39d": {
+    "first_seen": "2026-12-17T15:58:26+00:00",
+    "title": "SPECIALIST CPB",
+    "company": "Merck Life Science",
+    "track": "[TRACK 2: FDE]",
+    "score": 92,
+    "url": "https://www.linkedin.com/jobs/view/4494660326"
+  },
+  "9caa4128c9de4db2": {
+    "first_seen": "2026-12-17T15:58:26+00:00",
+    "title": "Java Full Stack Developer",
+    "company": "HCLTech",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 85,
+    "url": "https://www.naukri.com/job-listings-java-full-stack-developer-hcltech-hyderabad-chennai-bengaluru-6-to-11-years-171226038192"
+  },
+  "f5636ea120e08751": {
+    "first_seen": "2026-12-17T15:58:26+00:00",
+    "title": "Intern - System Contributor",
+    "company": "Valeo",
+    "track": "[TRACK 2: FDE]",
+    "score": 85,
+    "url": "https://www.linkedin.com/jobs/view/4199558398"
+  },
+  "792589dc9d9a2499": {
+    "first_seen": "2026-12-17T15:58:26+00:00",
+    "title": "Associate Software Engineer",
+    "company": "TalentRabbit",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 70,
+    "url": "https://www.linkedin.com/jobs/view/4501689747"
+  },
+  "b091a711067ca093": {
+    "first_seen": "2026-12-17T15:58:26+00:00",
+    "title": "DEVELOPER L3",
+    "company": "Wipro",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 35,
+    "url": "https://www.linkedin.com/jobs/view/4503710353"
+  },
+  "6af2301eb7e0c915": {
+    "first_seen": "2026-12-17T15:58:26+00:00",
+    "title": "AI Engineer – Healthcare & RCM",
+    "company": "Flexiple",
+    "track": "[TRACK 2: FDE]",
+    "score": 30,
+    "url": "https://www.linkedin.com/jobs/view/4503701444"
+  },
+  "5d0a274e3cf2304c": {
+    "first_seen": "2026-12-17T15:58:26+00:00",
+    "title": "Web Developer",
+    "company": "Accenture in India",
+    "track": "[TRACK 2: FDE]",
+    "score": 20,
+    "url": "https://www.linkedin.com/jobs/view/4487739548"
+  },
+  "c153f1e2d2a8f9c0": {
+    "first_seen": "2026-12-17T15:58:26+00:00",
+    "title": "Walk-in || Software Developer - Python , Java , Dotnet , SQL",
+    "company": "MI infotech",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 0,
+    "url": "https://www.naukri.com/job-listings-walk-in-software-developer-python-java-dotnet-sql-mi-infotech-chennai-0-to-5-years-171226037277"
   }
 }
