@@ -1844,5 +1844,37 @@
     "track": "[TRACK 1: JAVA FULL STACK]",
     "score": 20,
     "url": "https://www.naukri.com/job-listings-software-developer-seacross-recruitment-services-hyderabad-pune-chennai-bengaluru-delhi-ncr-mumbai-all-areas-5-to-10-years-201226000085"
+  },
+  "18d8664e2fc1873f": {
+    "first_seen": "2026-12-20T15:06:29+00:00",
+    "title": "Software Development Engineer in Test",
+    "company": "Platform Science",
+    "track": "[TRACK 2: FDE]",
+    "score": 40,
+    "url": "https://www.linkedin.com/jobs/view/4477380383"
+  },
+  "1eb88524e3d62343": {
+    "first_seen": "2026-12-20T15:06:29+00:00",
+    "title": "AI Engineer – Healthcare & RCM",
+    "company": "Flexiple",
+    "track": "[TRACK 2: FDE]",
+    "score": 35,
+    "url": "https://www.linkedin.com/jobs/view/4504519394"
+  },
+  "1a46c5b48e728b0e": {
+    "first_seen": "2026-12-20T15:06:29+00:00",
+    "title": "Oracle Apex with PlSql",
+    "company": "CES Information Technologies & BPS",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 30,
+    "url": "https://www.naukri.com/job-listings-oracle-apex-with-plsql-ces-pvt-ltd-visakhapatnam-hyderabad-chennai-7-to-12-years-131226004552"
+  },
+  "167a41ae2570c8c6": {
+    "first_seen": "2026-12-20T15:06:29+00:00",
+    "title": "OCI Engineer",
+    "company": "Talentgigs",
+    "track": "[TRACK 2: FDE]",
+    "score": 30,
+    "url": "https://www.linkedin.com/jobs/view/4503603755"
   }
 }
