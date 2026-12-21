@@ -1908,5 +1908,69 @@
     "track": "[TRACK 2: FDE]",
     "score": 35,
     "url": "https://www.linkedin.com/jobs/view/4503605934"
+  },
+  "ab7451cb801da28d": {
+    "first_seen": "2026-12-21T10:01:25+00:00",
+    "title": "Junior Full Stack Developer (MERN Stack)",
+    "company": "Prosperity Wealth Management Pvt. Ltd. (India)",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 85,
+    "url": "https://www.linkedin.com/jobs/view/4503656438"
+  },
+  "7fe7a4a2e175f49f": {
+    "first_seen": "2026-12-21T10:01:25+00:00",
+    "title": "Junior Software Developer",
+    "company": "World Wide Logistics",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 65,
+    "url": "https://www.naukri.com/job-listings-junior-software-developer-world-wide-logistics-chennai-0-to-0-years-301126023371"
+  },
+  "6c9b9ff8378a7123": {
+    "first_seen": "2026-12-21T10:01:25+00:00",
+    "title": "Python Software Developer",
+    "company": "Experis",
+    "track": "[TRACK 2: FDE]",
+    "score": 65,
+    "url": "https://www.naukri.com/job-listings-python-software-developer-experis-chennai-bengaluru-9-to-14-years-211226012681"
+  },
+  "edbba2d8ab536f3c": {
+    "first_seen": "2026-12-21T10:01:25+00:00",
+    "title": "Job opening with MNC_AI/ML Engineer",
+    "company": "Sbase Technologies",
+    "track": "[TRACK 2: FDE]",
+    "score": 40,
+    "url": "https://www.naukri.com/job-listings-opening-with-mnc-ai-ml-engineer-sbase-technologies-hyderabad-chennai-bengaluru-5-to-9-years-211226012780"
+  },
+  "301db694b50a2fbd": {
+    "first_seen": "2026-12-21T10:01:25+00:00",
+    "title": "Artificial Intelligence Consultant",
+    "company": "HCLTech",
+    "track": "[TRACK 2: FDE]",
+    "score": 40,
+    "url": "https://www.linkedin.com/jobs/view/4502860757"
+  },
+  "fc995854c862daf8": {
+    "first_seen": "2026-12-21T10:01:25+00:00",
+    "title": "WFH/Remote/Hybrid - Software Developer (110 Vacancies)",
+    "company": "Syntronix Digital",
+    "track": "[TRACK 2: FDE]",
+    "score": 30,
+    "url": "https://www.naukri.com/job-listings-wfh-remote-hybrid-software-developer-110-vacancies-syntronix-digital-hyderabad-pune-chennai-0-to-5-years-211226010974"
+  },
+  "a28efce18d727edc": {
+    "first_seen": "2026-12-21T10:01:25+00:00",
+    "title": "Electrical Engineer||Quest Global|Bangalore,Coimbatore",
+    "company": "Quest Global",
+    "track": "[TRACK 2: FDE]",
+    "score": 10,
+    "url": "https://www.naukri.com/job-listings-electrical-engineer-quest-global-bangalore-coimbatore-quest-global-chennai-coimbatore-bengaluru-5-to-10-years-211226012568"
+  },
+  "61de825b2212ab3d": {
+    "first_seen": "2026-12-21T10:01:25+00:00",
+    "title": "AR Billing - L2 & L3",
+    "company": "Sutherland",
+    "track": "[TRACK 2: FDE]",
+    "score": 10,
+    "url": "https://www.naukri.com/job-listings-ar-billing-l2-l3-sutherland-chennai-3-to-8-years-211226010253"
   }
 }
