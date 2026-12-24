@@ -2348,5 +2348,37 @@
     "track": "[TRACK 2: FDE]",
     "score": 30,
     "url": "https://www.linkedin.com/jobs/view/4502506295"
+  },
+  "dd882dfadfd02a52": {
+    "first_seen": "2026-12-24T09:48:06+00:00",
+    "title": "Dialogflow CX Developer",
+    "company": "Weekday AI (YC W21)",
+    "track": "[TRACK 2: FDE]",
+    "score": 85,
+    "url": "https://www.linkedin.com/jobs/view/4506157238"
+  },
+  "a84e1386610b3ea3": {
+    "first_seen": "2026-12-24T09:48:06+00:00",
+    "title": "Java Backend Developer with basic AWS knowledge",
+    "company": "Xylem",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 30,
+    "url": "https://www.linkedin.com/jobs/view/4260094537"
+  },
+  "21c60fd5ce9bee11": {
+    "first_seen": "2026-12-24T09:48:06+00:00",
+    "title": "Oracle Gen AI Developer - Consultant , Technical Transformation",
+    "company": "Deloitte",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 20,
+    "url": "https://www.linkedin.com/jobs/view/4496935729"
+  },
+  "24d3eac48702f79f": {
+    "first_seen": "2026-12-24T09:48:06+00:00",
+    "title": "Data Governance Engineer III",
+    "company": "Pearson",
+    "track": "[TRACK 2: FDE]",
+    "score": 10,
+    "url": "https://www.linkedin.com/jobs/view/4496933432"
   }
 }
