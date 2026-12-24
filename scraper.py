@@ -18,11 +18,25 @@ from config import RadarConfig
 
 logger = logging.getLogger(__name__)
 
-# Reject roles requiring 3+ years of mandatory experience (e.g. "3+ years",
-# "3-5 years", "minimum 3 years"), while allowing entry ranges like "0-3 years".
+# Reject roles requiring 2+ years of mandatory experience (only allow fresher / 0-1 yr roles).
 HIGH_MIN_EXP_PATTERN = re.compile(
-    r"(?:\b(?:min(?:imum)?\.?\s+)?([3-9]|1[0-9])\s*(?:\+|to|-|–)\s*(?:[3-9]|1[0-9])?\s*(?:years?|yrs?)\b"
-    r"|\b([3-9]|1[0-9])\+\s*(?:years?|yrs?)\b)",
+    r"(?:\b(?:min(?:imum)?\.?\s+|at\s+least\s+)?([2-9]|1[0-9])\s*(?:\+|to|-|–)\s*(?:[2-9]|1[0-9])?\s*(?:years?|yrs?)\b"
+    r"|\b([2-9]|1[0-9])\+\s*(?:years?|yrs?)\b"
+    r"|\b(?:min(?:imum)?\.?\s+|at\s+least\s+|requires?\s+)([2-9]|1[0-9])\s*(?:years?|yrs?)\b)",
+    re.IGNORECASE,
+)
+
+BLOCKED_SITES = {"glassdoor"}
+
+NON_INDIA_LOCATION_PATTERN = re.compile(
+    r"\b(?:usa|u\.s\.a?\.|united states|uk|united kingdom|england|london|germany|berlin|"
+    r"munich|france|paris|canada|toronto|vancouver|australia|sydney|melbourne|"
+    r"singapore|dubai|uae|abu dhabi|europe|emea|north america|latam)\b",
+    re.IGNORECASE,
+)
+
+FOREIGN_SALARY_CURRENCY_PATTERN = re.compile(
+    r"\b(?:USD|EUR|GBP|CAD|AUD|SGD|AED)\b",
     re.IGNORECASE,
 )
 
@@ -73,15 +87,16 @@ TECH_BOOST_KEYWORDS: dict[str, int] = {
     "client-facing": 6,
     "customer facing": 6,
     # Entry-level & high-signal company markers
-    "fresher": 10,
+    "fresher": 12,
     "entry level": 10,
     "entry-level": 10,
     "junior": 10,
     "associate": 8,
     "graduate": 10,
     "2026": 10,
-    "0-2 years": 10,
-    "0-1 year": 10,
+    "0-1 year": 14,
+    "0-1 yrs": 14,
+    "1 year": 10,
     "startup": 6,
     "product": 5,
 }
@@ -182,20 +197,26 @@ def _format_salary(row: dict[str, Any]) -> str:
 
 
 def has_high_experience_requirement(text: str) -> bool:
-    """Return True when the text explicitly requires 3+ years minimum experience."""
+    """Return True when the text requires 2+ years experience (beyond fresher / 1 yr)."""
     if not text:
         return False
-    # Allow explicit entry ranges starting at 0 or 1 (e.g., "0-3 years", "1-3 years")
-    if re.search(r"\b[01]\s*(?:to|-|–)\s*[3-5]\s*(?:years?|yrs?)\b", text, re.IGNORECASE):
-        if not re.search(r"\b(?:[3-9]|1[0-9])\+\s*(?:years?|yrs?)\b", text, re.IGNORECASE):
-            return False
-    return bool(HIGH_MIN_EXP_PATTERN.search(text))
+    # Allow explicit fresher / 0-1 yr ranges (e.g., "0-1 year", "0-2 years", "1 year")
+    # unless a 2+ years minimum requirement also appears elsewhere in the text.
+    cleaned = re.sub(
+        r"\b[01]\s*(?:to|-|–)\s*[12]\s*(?:years?|yrs?)\b",
+        "",
+        text,
+        flags=re.IGNORECASE,
+    )
+    return bool(HIGH_MIN_EXP_PATTERN.search(cleaned))
 
 
 def is_allowed_location(job_location: str, configured_locations: list[str]) -> bool:
-    """Ensure job location strictly matches configured cities (Chennai)."""
+    """Ensure job location is strictly in India and matches configured cities (Chennai)."""
     loc_lower = (job_location or "").lower().strip()
     if not loc_lower:
+        return False
+    if NON_INDIA_LOCATION_PATTERN.search(loc_lower):
         return False
 
     allowed_tokens: set[str] = set()
@@ -248,7 +269,10 @@ def filter_and_normalize_jobs(
         title = _safe_str(row.get("title"))
         # Prefer direct company career page URL whenever JobSpy provides it.
         job_url = canonicalize_url(_safe_str(row.get("job_url_direct")) or _safe_str(row.get("job_url")))
+        site_name = (_safe_str(row.get("site")) or "unknown").lower()
         if not title or not job_url:
+            continue
+        if site_name in BLOCKED_SITES or "glassdoor." in job_url.lower():
             continue
 
         title_lower = title.lower()
@@ -258,6 +282,10 @@ def filter_and_normalize_jobs(
         company = _safe_str(row.get("company")) or "Unknown Company"
         location = _safe_str(row.get("location")) or fallback_location or "Unknown"
         if not is_allowed_location(location, config.locations):
+            continue
+
+        salary = _format_salary(row)
+        if salary and FOREIGN_SALARY_CURRENCY_PATTERN.search(salary) and "inr" not in salary.lower():
             continue
 
         description = _safe_str(row.get("description"))
@@ -281,11 +309,11 @@ def filter_and_normalize_jobs(
             title=title,
             company=company,
             location=location,
-            site=_safe_str(row.get("site")) or "unknown",
+            site=site_name,
             job_url=job_url,
             date_posted=_safe_str(row.get("date_posted")),
             is_remote=is_remote,
-            salary=_format_salary(row),
+            salary=salary,
             description=description[:4000],
             search_term=search_term or _safe_str(row.get("search_term")),
             pre_score=compute_pre_score(title, description),
@@ -397,13 +425,17 @@ def _normalize_ats_records(
         seen_title_company.add(tc_key)
 
         is_remote = "remote" in location.lower()
+        source_portal = (rec.get("source_portal") or "ats").strip().lower()
+        if source_portal in BLOCKED_SITES or "glassdoor." in apply_url.lower():
+            continue
+
         results.append(
             JobPosting(
                 job_key=key,
                 title=title,
                 company=company,
                 location=location,
-                site=(rec.get("source_portal") or "ats").strip(),
+                site=source_portal,
                 job_url=apply_url,
                 date_posted=(rec.get("posted_at") or "").strip(),
                 is_remote=is_remote,
@@ -454,19 +486,20 @@ def scrape_all_jobs(
         except Exception as exc:
             logger.warning("ATS scraping skipped due to error: %s", exc)
 
-    # 2. JobSpy portals (Indeed, Naukri, LinkedIn, Google, Glassdoor)
+    # 2. JobSpy portals (Indeed, Naukri, LinkedIn — Glassdoor explicitly excluded)
+    active_sites = [s for s in config.sites if s.strip().lower() not in BLOCKED_SITES]
     for term in config.search_terms:
         for location in config.locations:
             logger.info(
                 "Scraping '%s' in '%s' across %s (hours_old=%d)...",
                 term,
                 location,
-                config.sites,
+                active_sites,
                 hours_old,
             )
             frames = _scrape_sites_resilient(
                 scrape_fn=scrape_jobs,
-                sites=config.sites,
+                sites=active_sites,
                 term=term,
                 location=location,
                 results_wanted=results_wanted,
@@ -493,7 +526,10 @@ def scrape_all_jobs(
 
             # Optional graceful fallback (if configured separately) when primary boards yield 0 hits
             if not batch and config.fallback_sites:
-                fallback_sites = [s for s in config.fallback_sites if s not in config.sites]
+                fallback_sites = [
+                    s for s in config.fallback_sites
+                    if s not in active_sites and s.strip().lower() not in BLOCKED_SITES
+                ]
                 if fallback_sites:
                     logger.info(
                         "Primary sites returned 0 new jobs for '%s' (%s); trying fallback %s...",

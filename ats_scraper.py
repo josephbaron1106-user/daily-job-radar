@@ -109,9 +109,18 @@ def is_relevant_role(title: str, description: str) -> bool:
     return any(term in text for term in ROLE_RELEVANCE_TERMS)
 
 
+NON_INDIA_LOC_RE = re.compile(
+    r"\b(?:usa|u\.s\.a?\.|united states|uk|united kingdom|england|london|germany|berlin|"
+    r"france|paris|canada|toronto|australia|sydney|singapore|dubai|uae|europe|emea)\b",
+    re.IGNORECASE,
+)
+
+
 def is_target_ats_location(location: str, is_remote: bool = False) -> bool:
-    """Strictly keep roles explicitly located in Chennai (including Chennai hybrid)."""
+    """Strictly keep roles explicitly located in Chennai, India (including Chennai hybrid)."""
     loc = (location or "").lower().strip()
+    if not loc or NON_INDIA_LOC_RE.search(loc):
+        return False
     return any(city in loc for city in ("chennai", "madras"))
 
 

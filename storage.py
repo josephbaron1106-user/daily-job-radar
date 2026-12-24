@@ -83,7 +83,7 @@ def format_markdown_digest(
         f"# Daily Job Radar — {run_date}",
         "",
         "- **Candidate:** Joseph Baron (Track 1: Java 21 / Spring Boot / React | Track 2: FDE / API Integration)",
-        "- **Target City:** Chennai only (onsite / Chennai hybrid, 8–10+ LPA, 0–2 yrs)",
+        "- **Target City:** Chennai, India only (India-based companies, Fresher / 0–1 yr, 8–10+ LPA)",
         f"- **New Candidates Scraped:** {total_scraped}",
         f"- **Evaluated:** {len(matches)}",
         f"- **Strong Alerts (>= {min_score}%):** {len(recommended)}",

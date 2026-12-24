@@ -82,8 +82,9 @@ class ConfigTests(unittest.TestCase):
         cfg = RadarConfig()
         self.assertEqual(cfg.locations, ["Chennai"])
         self.assertEqual(DEFAULT_LOCATIONS, ["Chennai"])
-        self.assertEqual(cfg.sites, ["indeed", "naukri", "linkedin", "glassdoor"])
-        self.assertEqual(DEFAULT_SITES, ["indeed", "naukri", "linkedin", "glassdoor"])
+        self.assertEqual(cfg.sites, ["indeed", "naukri", "linkedin"])
+        self.assertEqual(DEFAULT_SITES, ["indeed", "naukri", "linkedin"])
+        self.assertNotIn("glassdoor", DEFAULT_SITES)
         self.assertEqual(cfg.fallback_sites, [])
         self.assertEqual(DEFAULT_FALLBACK_SITES, [])
         self.assertEqual(cfg.hours_old, 2)
@@ -103,20 +104,24 @@ class ScraperTests(unittest.TestCase):
         cleaned = canonicalize_url(raw)
         self.assertEqual(cleaned, "https://example.com/jobs/123?id=42")
 
-    def test_high_experience_filter_rejects_3_plus_years(self) -> None:
+    def test_high_experience_filter_rejects_2_plus_years(self) -> None:
+        self.assertTrue(has_high_experience_requirement("Requires 2+ years of Java experience"))
+        self.assertTrue(has_high_experience_requirement("Minimum 2-4 years in Spring Boot"))
+        self.assertTrue(has_high_experience_requirement("Requires minimum 2 years experience"))
         self.assertTrue(has_high_experience_requirement("Requires 3+ years of Java experience"))
-        self.assertTrue(has_high_experience_requirement("Minimum 3-5 years in Spring Boot"))
-        self.assertTrue(has_high_experience_requirement("Requires 5+ years of Java experience"))
-        self.assertFalse(has_high_experience_requirement("0-2 years experience, freshers welcome"))
-        self.assertFalse(has_high_experience_requirement("0-3 years experience in Java"))
+        self.assertFalse(has_high_experience_requirement("0-1 years experience, freshers welcome"))
+        self.assertFalse(has_high_experience_requirement("1 year experience in Java"))
+        self.assertFalse(has_high_experience_requirement("Fresher / 2026 graduate"))
 
-    def test_strict_location_filter_chennai_only(self) -> None:
+    def test_strict_location_filter_chennai_and_india_only(self) -> None:
         locs = ["Chennai"]
         self.assertTrue(is_allowed_location("Chennai, Tamil Nadu, India", locs))
         self.assertTrue(is_allowed_location("Chennai (Hybrid)", locs))
         self.assertFalse(is_allowed_location("Bengaluru, Karnataka, India", locs))
         self.assertFalse(is_allowed_location("Hyderabad, Telangana, India", locs))
         self.assertFalse(is_allowed_location("Remote, India", locs))
+        self.assertFalse(is_allowed_location("Chennai / Singapore", locs))
+        self.assertFalse(is_allowed_location("London, UK", locs))
         self.assertFalse(is_allowed_location("", locs))
 
     def test_filter_and_deduplicate_jobs(self) -> None:
@@ -162,14 +167,38 @@ class ScraperTests(unittest.TestCase):
                 "is_remote": False,
             },
             {
-                # Excluded by 3+ years experience requirement
+                # Excluded by 2+ years experience requirement
                 "title": "Java Backend Developer",
                 "company": "OldTech",
                 "location": "Chennai, India",
                 "site": "naukri",
                 "job_url": "https://naukri.com/job/333",
-                "description": "Must have 3+ years of production Spring Boot experience.",
+                "description": "Must have 2+ years of production Spring Boot experience.",
                 "is_remote": False,
+            },
+            {
+                # Excluded because Glassdoor is blocked
+                "title": "Junior Java Full Stack Developer",
+                "company": "GlassCo",
+                "location": "Chennai, India",
+                "site": "glassdoor",
+                "job_url": "https://www.glassdoor.co.in/job-listing/555",
+                "description": "Java 21, Spring Boot, React.js, 0-1 years.",
+                "is_remote": False,
+            },
+            {
+                # Excluded because foreign-currency compensation indicates non-India role
+                "title": "Junior Java Developer",
+                "company": "USRemoteCo",
+                "location": "Chennai, India",
+                "site": "indeed",
+                "job_url": "https://indeed.com/viewjob?jk=666",
+                "min_amount": 80000,
+                "max_amount": 100000,
+                "currency": "USD",
+                "interval": "yearly",
+                "description": "Java 21, Spring Boot, 0-1 years.",
+                "is_remote": True,
             },
         ]
         df = pd.DataFrame(rows)
@@ -245,6 +274,30 @@ class ScraperTests(unittest.TestCase):
         jobs = filter_and_normalize_jobs(df, cfg, seen_keys=set(), search_term="Forward Deployed Engineer")
         self.assertEqual(len(jobs), 1)
         self.assertEqual(jobs[0].job_url, "https://careers.directco.com/jobs/fde-1")
+
+    def test_scrape_all_jobs_excludes_glassdoor_even_if_configured(self) -> None:
+        calls = []
+
+        def _fake_scrape_jobs(**kwargs):
+            calls.append(list(kwargs["site_name"]))
+            return pd.DataFrame([])
+
+        cfg = RadarConfig(
+            search_terms=["Java Full Stack Developer"],
+            locations=["Chennai"],
+            sites=["indeed", "glassdoor"],
+            enable_ats_boards=False,
+        )
+        jobspy_stub = types.ModuleType("jobspy")
+        jobspy_stub.scrape_jobs = _fake_scrape_jobs
+
+        with (
+            patch.dict(sys.modules, {"jobspy": jobspy_stub}),
+            patch("scraper.time.sleep", return_value=None),
+        ):
+            scrape_all_jobs(cfg, seen_keys=set())
+
+        self.assertEqual(calls, [["indeed"]])
 
 
 class AtsScraperTests(unittest.TestCase):
@@ -430,8 +483,14 @@ class MatcherAndStorageTests(unittest.TestCase):
             desc="L1 support with rotational shifts and 3.5 LPA package.",
             search_term="Associate Software Engineer Java",
         )
+        two_yr_job = self._sample_posting(
+            key="exp-2",
+            title="Java Full Stack Developer",
+            desc="Requires 2+ years experience in Java and Spring Boot.",
+            search_term="Java Full Stack Developer",
+        )
 
-        results = match_jobs([java_job, fde_job, support_job], "Resume", cfg, skip_ai=True)
+        results = match_jobs([java_job, fde_job, support_job, two_yr_job], "Resume", cfg, skip_ai=True)
         by_key = {r.job.job_key: r for r in results}
 
         self.assertEqual(by_key["abc123"].track, TRACK_JAVA)
@@ -439,6 +498,7 @@ class MatcherAndStorageTests(unittest.TestCase):
         self.assertEqual(by_key["fde-1"].track, TRACK_FDE)
         self.assertGreaterEqual(by_key["fde-1"].match_score, 75)
         self.assertLess(by_key["sup-1"].match_score, 50)
+        self.assertLess(by_key["exp-2"].match_score, 50)
         self.assertEqual(len(by_key["fde-1"].linkedin_outreach.splitlines()), 3)
 
     def test_gemini_mocked_batch_scoring_with_tracks_and_outreach(self) -> None:

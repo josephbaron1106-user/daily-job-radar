@@ -47,7 +47,7 @@ DEFAULT_LOCATIONS = [
     "Chennai",
 ]
 
-DEFAULT_SITES = ["indeed", "naukri", "linkedin", "glassdoor"]
+DEFAULT_SITES = ["indeed", "naukri", "linkedin"]
 DEFAULT_FALLBACK_SITES: list[str] = []
 
 DEFAULT_EXCLUDE_TITLE_KEYWORDS = [
@@ -135,8 +135,14 @@ def load_config() -> RadarConfig:
         or "gemini-2.5-flash",
         search_terms=_parse_csv_env("JOB_SEARCH_TERMS", DEFAULT_SEARCH_TERMS),
         locations=_parse_csv_env("JOB_LOCATIONS", DEFAULT_LOCATIONS),
-        sites=_parse_csv_env("JOB_SITES", DEFAULT_SITES),
-        fallback_sites=_parse_csv_env("JOB_FALLBACK_SITES", DEFAULT_FALLBACK_SITES),
+        sites=[
+            s for s in _parse_csv_env("JOB_SITES", DEFAULT_SITES)
+            if s.strip().lower() != "glassdoor"
+        ] or list(DEFAULT_SITES),
+        fallback_sites=[
+            s for s in _parse_csv_env("JOB_FALLBACK_SITES", DEFAULT_FALLBACK_SITES)
+            if s.strip().lower() != "glassdoor"
+        ],
         country_indeed=os.getenv("COUNTRY_INDEED", "India").strip() or "India",
         results_per_query=_parse_int_env("RESULTS_PER_QUERY", 12),
         hours_old=_parse_int_env("HOURS_OLD", 2),
