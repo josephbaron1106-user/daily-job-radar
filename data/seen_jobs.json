@@ -2532,5 +2532,29 @@
     "track": "[TRACK 1: JAVA FULL STACK]",
     "score": 10,
     "url": "https://www.naukri.com/job-listings-junior-accountant-mm-medical-systems-pvt-ltd-chennai-1-to-2-years-251226009771"
+  },
+  "57bc3d3a93b12f98": {
+    "first_seen": "2026-12-25T17:00:50+00:00",
+    "title": "Product Technical Engineer",
+    "company": "Valeo",
+    "track": "[TRACK 2: FDE]",
+    "score": 75,
+    "url": "https://www.linkedin.com/jobs/view/4369785279"
+  },
+  "4bcbcad22f9e5929": {
+    "first_seen": "2026-12-25T17:00:50+00:00",
+    "title": "DE - Cloud Native Application Engineer - GCP - GDSN02",
+    "company": "EY",
+    "track": "[TRACK 2: FDE]",
+    "score": 70,
+    "url": "https://www.linkedin.com/jobs/view/4496100303"
+  },
+  "b12a26d3c6e33c25": {
+    "first_seen": "2026-12-25T17:00:50+00:00",
+    "title": "Simulink Configuration and Integration Engineer",
+    "company": "Quest Global",
+    "track": "[TRACK 2: FDE]",
+    "score": 30,
+    "url": "https://www.naukri.com/job-listings-simulink-configuration-and-integration-engineer-quest-global-noida-chennai-bengaluru-6-to-11-years-251226011863"
   }
 }
