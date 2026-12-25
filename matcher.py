@@ -211,21 +211,21 @@ def heuristic_evaluate_job(job: JobPosting) -> MatchedJob:
     track = _detect_track(job)
     matched = [skill for skill in CANDIDATE_CORE_SKILLS if skill.lower().replace(".js", "") in text]
 
-    if has_high_experience_requirement(f"{job.title}\n{job.description[:1500]}") or any(
+    if has_high_experience_requirement(f"{job.title}\n{job.description}") or any(
         term in text for term in LOW_PAY_SUPPORT_TERMS
     ):
         return MatchedJob(
             job=job,
             track=track,
-            match_score=35,
+            match_score=30,
             fit_level="Low Fit",
-            estimated_salary_tier="Rejected (<8 LPA support or 2+ YoE)",
+            estimated_salary_tier="Rejected (<8 LPA support or 1+ YoE)",
             company_type="Filtered Out",
-            experience_alignment="Requires 2+ years or falls into low-paying support/service tier",
+            experience_alignment="Requires 1+ years experience or falls into low-paying support/service tier",
             matching_skills=matched[:6],
             missing_skills=[],
-            reason="Filtered out by 2+ years experience or support-role guard.",
-            tailored_pitch="Skip this role; focus on fresher / 0-1 yr India builder roles.",
+            reason="Filtered out: requires 1+ years experience or low-pay support role.",
+            tailored_pitch="Skip this role; focus on fresher / < 1 yr India builder roles.",
             linkedin_outreach=_default_outreach(job, track),
             scored_by="heuristic",
         )
@@ -257,7 +257,7 @@ def heuristic_evaluate_job(job: JobPosting) -> MatchedJob:
         fit_level=fit_level,
         estimated_salary_tier=salary_tier,
         company_type=company_type,
-        experience_alignment="Keyword-estimated Fresher / 0-1 yr fit (run with GEMINI_API_KEY for deep evaluation)",
+        experience_alignment="Keyword-estimated Fresher / < 1 yr fit (run with GEMINI_API_KEY for deep evaluation)",
         matching_skills=matched[:8],
         missing_skills=["TypeScript"] if track == TRACK_JAVA and "typescript" not in text else [],
         reason=(
@@ -283,7 +283,7 @@ def _build_batch_prompt(resume_text: str, jobs: list[JobPosting]) -> str:
             "is_remote": job.is_remote,
             "salary": job.salary,
             "search_term": job.search_term,
-            "description": job.description[:2200] if job.description else "(No description provided)",
+            "description": job.description[:6000] if job.description else "(No description provided)",
         }
         for job in jobs
     ]
@@ -295,13 +295,14 @@ def _build_batch_prompt(resume_text: str, jobs: list[JobPosting]) -> str:
         "   - Core stack: Java 21, Spring Boot, React.js, REST APIs, MySQL, AWS.\n"
         "2. TRACK 2: FDE (Forward Deployed Engineer / Solutions / Implementation / Integration Engineer)\n"
         "   - Core stack: REST & third-party API integration, Postman validation, live troubleshooting of CORS/payload/DNS issues, AWS CloudFront/Docker deployment, and client-facing technical engineering.\n\n"
-        "STRICT FILTERING & SCORING RULES (Fresher / 0-1 Year Experience & India Companies Only):\n"
-        "- CLASSIFY ONLY FOR FRESHER (0 YRS) & 1 YEAR EXPERIENCE (0-1 YR):\n"
-        "  * REJECT (score <= 35, fit_level='Low Fit') ANY role requiring 2+ years of mandatory full-time experience.\n"
+        "STRICT FILTERING & SCORING RULES (Fresher / < 1 Year Experience & India Companies Only):\n"
+        "- CLASSIFY ONLY FOR FRESHERS (0 YRS) OR LESS THAN 1 YEAR EXPERIENCE (< 1 YR):\n"
+        "  * REJECT (score <= 30, fit_level='Low Fit') ANY role whose title or full description requires 1 or more years of experience (e.g. '1+ year', '1-2 years', '1-3 years', '1 year experience', 'minimum 1 year', '2+ years').\n"
+        "  * ONLY allow roles open to freshers, 2026 graduates, trainees, or < 1 year experience ('0 years', '0-1 year', 'less than 1 year', '0-6 months').\n"
         "  * REJECT (score <= 35, fit_level='Low Fit') ANY foreign-only company without Indian operations, any role outside India/Chennai, or any non-Indian remote posting.\n"
         "  * REJECT (score <= 40, fit_level='Low Fit') ANY low-paying IT support, helpdesk, L1/L2 production support, BPO, QA manual testing, or mass-hiring service-desk role likely below 8 LPA.\n"
         "- PRIORITIZE (score 75-98, fit_level='Strong Fit' or 'Good Fit'):\n"
-        "  * Indian product startups, AI-native startups, and Global Capability Centers (GCCs) operating in Chennai likely offering 8 to 10+ LPA for freshers and 0-1 year builders.\n"
+        "  * Indian product startups, AI-native startups, and Global Capability Centers (GCCs) operating in Chennai likely offering 8 to 10+ LPA for freshers / < 1 year builders.\n"
         "  * Roles matching Track 1 or Track 2 where the candidate's internships (REST APIs, Postman, Razorpay integration, CORS/payload/DNS troubleshooting, AWS CloudFront deployment, Java 21/Spring Boot/React/MySQL) directly transfer.\n\n"
         "OUTPUT REQUIREMENTS PER JOB:\n"
         "- track: Choose exactly 'TRACK 1: JAVA FULL STACK' or 'TRACK 2: FDE'.\n"
@@ -417,10 +418,10 @@ def match_jobs(
             clamped_score = max(0, min(100, raw_score))
             fit_level = str(item.get("fit_level", "Partial Fit"))
             exp_align = str(item.get("experience_alignment", ""))
-            if has_high_experience_requirement(f"{job.title}\n{job.description[:1500]}"):
-                clamped_score = min(clamped_score, 35)
+            if has_high_experience_requirement(f"{job.title}\n{job.description}") or has_high_experience_requirement(exp_align):
+                clamped_score = min(clamped_score, 30)
                 fit_level = "Low Fit"
-                exp_align = "Rejected: requires 2+ years experience (fresher / 0-1 yr only)"
+                exp_align = "Rejected: requires 1+ years experience (fresher / < 1 yr only)"
 
             track_val = str(item.get("track", "")).strip()
             if track_val not in {TRACK_JAVA, TRACK_FDE}:

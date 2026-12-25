@@ -69,6 +69,8 @@ from scraper import (
     _scrape_sites_resilient,
     build_job_key,
     canonicalize_url,
+    enrich_and_verify_jobs_from_apply_urls,
+    extract_description_from_html,
     filter_and_normalize_jobs,
     has_high_experience_requirement,
     is_allowed_location,
@@ -104,13 +106,18 @@ class ScraperTests(unittest.TestCase):
         cleaned = canonicalize_url(raw)
         self.assertEqual(cleaned, "https://example.com/jobs/123?id=42")
 
-    def test_high_experience_filter_rejects_2_plus_years(self) -> None:
+    def test_high_experience_filter_rejects_one_or_more_years(self) -> None:
+        self.assertTrue(has_high_experience_requirement("Requires 1+ year of Java experience"))
+        self.assertTrue(has_high_experience_requirement("1-2 years experience in Spring Boot"))
+        self.assertTrue(has_high_experience_requirement("1-3 yrs mandatory"))
+        self.assertTrue(has_high_experience_requirement("Minimum 1 year experience"))
+        self.assertTrue(has_high_experience_requirement("1 year of software experience required"))
         self.assertTrue(has_high_experience_requirement("Requires 2+ years of Java experience"))
-        self.assertTrue(has_high_experience_requirement("Minimum 2-4 years in Spring Boot"))
-        self.assertTrue(has_high_experience_requirement("Requires minimum 2 years experience"))
-        self.assertTrue(has_high_experience_requirement("Requires 3+ years of Java experience"))
         self.assertFalse(has_high_experience_requirement("0-1 years experience, freshers welcome"))
-        self.assertFalse(has_high_experience_requirement("1 year experience in Java"))
+        self.assertFalse(has_high_experience_requirement("Less than 1 year experience in Java"))
+        self.assertFalse(has_high_experience_requirement("< 1 year of experience"))
+        self.assertFalse(has_high_experience_requirement("Up to 1 year experience"))
+        self.assertFalse(has_high_experience_requirement("0-6 months internship"))
         self.assertFalse(has_high_experience_requirement("Fresher / 2026 graduate"))
 
     def test_strict_location_filter_chennai_and_india_only(self) -> None:
@@ -248,6 +255,7 @@ class ScraperTests(unittest.TestCase):
         with (
             patch.dict(sys.modules, {"jobspy": jobspy_stub}),
             patch("scraper.time.sleep", return_value=None),
+            patch("scraper.fetch_apply_page_description", side_effect=lambda url: (url, "")),
         ):
             results = scrape_all_jobs(cfg, seen_keys=set())
 
@@ -298,6 +306,65 @@ class ScraperTests(unittest.TestCase):
             scrape_all_jobs(cfg, seen_keys=set())
 
         self.assertEqual(calls, [["indeed"]])
+
+    def test_apply_url_verification_drops_hidden_one_plus_year_requirement(self) -> None:
+        html_hidden_1yr = """
+        <html><head>
+        <script type="application/ld+json">
+        {"@type": "JobPosting", "title": "Java Developer",
+         "description": "<p>Build APIs. Must have 1+ years of experience in Spring Boot.</p>"}
+        </script>
+        </head><body></body></html>
+        """
+        html_fresher_ok = """
+        <html><body><main>
+        <h1>Junior FDE</h1>
+        <p>Open to 2026 freshers or candidates with less than 1 year experience in REST APIs and AWS.</p>
+        </main></body></html>
+        """
+        self.assertIn("1+ years of experience", extract_description_from_html(html_hidden_1yr))
+        self.assertIn("less than 1 year experience", extract_description_from_html(html_fresher_ok))
+
+        job_hidden = JobPosting(
+            job_key="k1",
+            title="Java Developer",
+            company="HiddenExpCo",
+            location="Chennai, India",
+            site="indeed",
+            job_url="https://example.com/apply/hidden-1yr",
+            date_posted="2026-12-25",
+            is_remote=False,
+            salary="",
+            description="Short snippet without experience info.",
+            search_term="Java Full Stack Developer",
+            pre_score=50,
+        )
+        job_fresher = JobPosting(
+            job_key="k2",
+            title="Associate Forward Deployed Engineer",
+            company="FresherStartup",
+            location="Chennai, India",
+            site="naukri",
+            job_url="https://example.com/apply/fresher-ok",
+            date_posted="2026-12-25",
+            is_remote=False,
+            salary="",
+            description="Short snippet.",
+            search_term="Forward Deployed Engineer",
+            pre_score=50,
+        )
+
+        def _fake_fetch(url: str):
+            if "hidden-1yr" in url:
+                return url, extract_description_from_html(html_hidden_1yr)
+            return url, extract_description_from_html(html_fresher_ok)
+
+        with patch("scraper.fetch_apply_page_description", side_effect=_fake_fetch):
+            verified = enrich_and_verify_jobs_from_apply_urls([job_hidden, job_fresher])
+
+        self.assertEqual(len(verified), 1)
+        self.assertEqual(verified[0].job_key, "k2")
+        self.assertIn("less than 1 year experience", verified[0].description)
 
 
 class AtsScraperTests(unittest.TestCase):
@@ -435,6 +502,7 @@ class AtsScraperTests(unittest.TestCase):
             patch("scraper.fetch_all_ats_and_remote_jobs", return_value=ats_records),
             patch.dict(sys.modules, {"jobspy": jobspy_stub}),
             patch("scraper.time.sleep", return_value=None),
+            patch("scraper.fetch_apply_page_description", side_effect=lambda url: (url, "")),
         ):
             first_run = scrape_all_jobs(cfg, seen_keys=set())
             second_run = scrape_all_jobs(cfg, seen_keys={first_run[0].job_key})
@@ -450,7 +518,7 @@ class MatcherAndStorageTests(unittest.TestCase):
         self,
         key: str = "abc123",
         title: str = "Java Spring Boot & React Developer (Fresher)",
-        desc: str = "Product startup hiring 0-2 yrs with Java 21, Spring Boot, React.js, TypeScript, MySQL, AWS.",
+        desc: str = "Product startup hiring freshers / 0-1 yrs with Java 21, Spring Boot, React.js, TypeScript, MySQL, AWS.",
         search_term: str = "Java Full Stack Developer",
     ) -> JobPosting:
         return JobPosting(
@@ -483,14 +551,14 @@ class MatcherAndStorageTests(unittest.TestCase):
             desc="L1 support with rotational shifts and 3.5 LPA package.",
             search_term="Associate Software Engineer Java",
         )
-        two_yr_job = self._sample_posting(
-            key="exp-2",
+        one_yr_job = self._sample_posting(
+            key="exp-1",
             title="Java Full Stack Developer",
-            desc="Requires 2+ years experience in Java and Spring Boot.",
+            desc="Requires 1+ years experience in Java and Spring Boot.",
             search_term="Java Full Stack Developer",
         )
 
-        results = match_jobs([java_job, fde_job, support_job, two_yr_job], "Resume", cfg, skip_ai=True)
+        results = match_jobs([java_job, fde_job, support_job, one_yr_job], "Resume", cfg, skip_ai=True)
         by_key = {r.job.job_key: r for r in results}
 
         self.assertEqual(by_key["abc123"].track, TRACK_JAVA)
@@ -498,7 +566,7 @@ class MatcherAndStorageTests(unittest.TestCase):
         self.assertEqual(by_key["fde-1"].track, TRACK_FDE)
         self.assertGreaterEqual(by_key["fde-1"].match_score, 75)
         self.assertLess(by_key["sup-1"].match_score, 50)
-        self.assertLess(by_key["exp-2"].match_score, 50)
+        self.assertLess(by_key["exp-1"].match_score, 50)
         self.assertEqual(len(by_key["fde-1"].linkedin_outreach.splitlines()), 3)
 
     def test_gemini_mocked_batch_scoring_with_tracks_and_outreach(self) -> None:

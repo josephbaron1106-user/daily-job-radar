@@ -3,10 +3,14 @@
 from __future__ import annotations
 
 import hashlib
+import html
+import json
 import logging
 import random
 import re
 import time
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import asdict, dataclass
 from typing import Any
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
@@ -18,13 +22,26 @@ from config import RadarConfig
 
 logger = logging.getLogger(__name__)
 
-# Reject roles requiring 2+ years of mandatory experience (only allow fresher / 0-1 yr roles).
+# Reject roles requiring 1 or more years of experience (only allow freshers or < 1 year).
 HIGH_MIN_EXP_PATTERN = re.compile(
-    r"(?:\b(?:min(?:imum)?\.?\s+|at\s+least\s+)?([2-9]|1[0-9])\s*(?:\+|to|-|–)\s*(?:[2-9]|1[0-9])?\s*(?:years?|yrs?)\b"
-    r"|\b([2-9]|1[0-9])\+\s*(?:years?|yrs?)\b"
-    r"|\b(?:min(?:imum)?\.?\s+|at\s+least\s+|requires?\s+)([2-9]|1[0-9])\s*(?:years?|yrs?)\b)",
+    r"(?:\b(?:min(?:imum)?\.?\s+|at\s+least\s+)?([1-9]|1[0-9])\s*(?:\+|to|-|–)\s*(?:[1-9]|1[0-9])?\s*(?:years?|yrs?)\b"
+    r"|\b([1-9]|1[0-9])\+\s*(?:years?|yrs?)\b"
+    r"|\b(?:min(?:imum)?\.?\s+|at\s+least\s+|requires?\s+|requiring\s+|with\s+)([1-9]|1[0-9])\s*(?:years?|yrs?)\b"
+    r"|\b([1-9]|1[0-9])\s*(?:years?|yrs?)\s+(?:of\s+)?(?:relevant\s+|hands-on\s+|work\s+|industry\s+|professional\s+|software\s+|development\s+)?(?:exp(?:erience)?)\b"
+    r"|\b(?:exp(?:erience)?)\s*[:\-]?\s*([1-9]|1[0-9])\s*(?:years?|yrs?)\b)",
     re.IGNORECASE,
 )
+
+JSON_LD_SCRIPT_RE = re.compile(
+    r'<script[^>]+type=["\']application/ld\+json["\'][^>]*>(.*?)</script>',
+    re.IGNORECASE | re.DOTALL,
+)
+STRIP_BLOCKS_RE = re.compile(
+    r"<(?:script|style|noscript|nav|header|footer)[^>]*>.*?</(?:script|style|noscript|nav|header|footer)>",
+    re.IGNORECASE | re.DOTALL,
+)
+HTML_TAG_RE = re.compile(r"<[^>]+>")
+WHITESPACE_RE = re.compile(r"\s+")
 
 BLOCKED_SITES = {"glassdoor"}
 
@@ -87,16 +104,16 @@ TECH_BOOST_KEYWORDS: dict[str, int] = {
     "client-facing": 6,
     "customer facing": 6,
     # Entry-level & high-signal company markers
-    "fresher": 12,
+    "fresher": 14,
     "entry level": 10,
     "entry-level": 10,
     "junior": 10,
     "associate": 8,
-    "graduate": 10,
-    "2026": 10,
+    "graduate": 12,
+    "2026": 12,
     "0-1 year": 14,
     "0-1 yrs": 14,
-    "1 year": 10,
+    "less than 1 year": 14,
     "startup": 6,
     "product": 5,
 }
@@ -197,13 +214,13 @@ def _format_salary(row: dict[str, Any]) -> str:
 
 
 def has_high_experience_requirement(text: str) -> bool:
-    """Return True when the text requires 2+ years experience (beyond fresher / 1 yr)."""
+    """Return True when the text requires 1 or more years of experience."""
     if not text:
         return False
-    # Allow explicit fresher / 0-1 yr ranges (e.g., "0-1 year", "0-2 years", "1 year")
-    # unless a 2+ years minimum requirement also appears elsewhere in the text.
+    # Strip explicit < 1 year / fresher ranges before checking 1+ year patterns.
     cleaned = re.sub(
-        r"\b[01]\s*(?:to|-|–)\s*[12]\s*(?:years?|yrs?)\b",
+        r"(?:\b0\s*(?:to|-|–)\s*1\s*(?:years?|yrs?)\b"
+        r"|(?:less\s+than|under|below|up\s*to|max(?:imum)?(?:\s+of)?|<)\s*1\s*(?:years?|yrs?)\b)",
         "",
         text,
         flags=re.IGNORECASE,
@@ -289,7 +306,7 @@ def filter_and_normalize_jobs(
             continue
 
         description = _safe_str(row.get("description"))
-        snippet = f"{title}\n{description[:1800]}"
+        snippet = f"{title}\n{description}"
 
         if has_high_experience_requirement(snippet):
             continue
@@ -314,7 +331,7 @@ def filter_and_normalize_jobs(
             date_posted=_safe_str(row.get("date_posted")),
             is_remote=is_remote,
             salary=salary,
-            description=description[:4000],
+            description=description[:8000],
             search_term=search_term or _safe_str(row.get("search_term")),
             pre_score=compute_pre_score(title, description),
         )
@@ -409,7 +426,7 @@ def _normalize_ats_records(
         if not is_allowed_location(location, config.locations):
             continue
         description = (rec.get("description") or "").strip()
-        snippet = f"{title}\n{description[:1800]}"
+        snippet = f"{title}\n{description}"
 
         if has_high_experience_requirement(snippet):
             continue
@@ -440,12 +457,157 @@ def _normalize_ats_records(
                 date_posted=(rec.get("posted_at") or "").strip(),
                 is_remote=is_remote,
                 salary="",
-                description=description[:4000],
+                description=description[:8000],
                 search_term=rec.get("source_portal") or "ats",
                 pre_score=compute_pre_score(title, description),
             )
         )
     return results
+
+
+def _clean_html(raw: str) -> str:
+    if not raw:
+        return ""
+    text = html.unescape(raw)
+    text = HTML_TAG_RE.sub(" ", text)
+    return WHITESPACE_RE.sub(" ", text).strip()
+
+
+def _walk_json_ld_job_text(node: Any) -> list[str]:
+    parts: list[str] = []
+    if isinstance(node, list):
+        for item in node:
+            parts.extend(_walk_json_ld_job_text(item))
+    elif isinstance(node, dict):
+        node_type = str(node.get("@type") or "").lower()
+        if "jobposting" in node_type or ("description" in node and "title" in node):
+            desc = _clean_html(str(node.get("description") or ""))
+            exp_req = node.get("experienceRequirements")
+            if isinstance(exp_req, dict):
+                exp_text = _clean_html(str(exp_req.get("monthsOfExperience") or exp_req))
+            elif exp_req:
+                exp_text = _clean_html(str(exp_req))
+            else:
+                exp_text = ""
+            if exp_text:
+                parts.append(f"Experience Requirements: {exp_text}")
+            if desc:
+                parts.append(desc)
+        for val in node.values():
+            if isinstance(val, (dict, list)):
+                parts.extend(_walk_json_ld_job_text(val))
+    return parts
+
+
+def extract_description_from_html(raw_html: str) -> str:
+    """Extract the full job description from an Apply page (JSON-LD first, then HTML body)."""
+    if not raw_html:
+        return ""
+
+    ld_parts: list[str] = []
+    for match in JSON_LD_SCRIPT_RE.finditer(raw_html):
+        try:
+            parsed = json.loads(match.group(1).strip())
+            ld_parts.extend(_walk_json_ld_job_text(parsed))
+        except Exception:
+            continue
+
+    ld_text = "\n".join(dict.fromkeys(p for p in ld_parts if p))
+    if len(ld_text) >= 120:
+        return ld_text[:8000]
+
+    body_match = re.search(
+        r"<(?:main|article|body)[^>]*>(.*)</(?:main|article|body)>",
+        raw_html,
+        re.IGNORECASE | re.DOTALL,
+    )
+    region = body_match.group(1) if body_match else raw_html
+    cleaned = STRIP_BLOCKS_RE.sub(" ", region)
+    visible = _clean_html(cleaned)
+    combined = f"{ld_text}\n{visible}".strip() if ld_text and visible else (ld_text or visible)
+    return combined[:8000]
+
+
+def fetch_apply_page_description(url: str, timeout: int = 10) -> tuple[str, str]:
+    """Fetch the Apply page URL and return (final_url, extracted_full_description)."""
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": (
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+            ),
+            "Accept": "text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8",
+            "Accept-Language": "en-US,en;q=0.9",
+        },
+        method="GET",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            final_url = canonicalize_url(resp.geturl() or url)
+            if resp.status != 200:
+                return final_url, ""
+            raw = resp.read(512_000).decode("utf-8", errors="replace")
+            return final_url, extract_description_from_html(raw)
+    except Exception as exc:
+        logger.debug("Could not fetch Apply page %s: %s", url, exc)
+        return url, ""
+
+
+def enrich_and_verify_jobs_from_apply_urls(
+    jobs: list[JobPosting],
+    max_fetch: int = 40,
+) -> list[JobPosting]:
+    """Read full descriptions from Apply URLs and reject any role requiring >= 1 year experience."""
+    if not jobs:
+        return []
+
+    ranked = sorted(jobs, key=lambda j: j.pre_score, reverse=True)
+    to_check = ranked[:max_fetch]
+    ats_direct_sites = {"greenhouse", "lever", "ashby"}
+
+    targets = [
+        j for j in to_check
+        if not (j.site in ats_direct_sites and len(j.description) >= 800)
+    ]
+
+    if targets:
+        logger.info("Verifying full job descriptions from %d Apply URL(s)...", len(targets))
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            future_map = {
+                pool.submit(fetch_apply_page_description, job.job_url): job
+                for job in targets
+            }
+            for future in as_completed(future_map):
+                job = future_map[future]
+                try:
+                    final_url, fetched_desc = future.result()
+                except Exception:
+                    continue
+                if "glassdoor." in final_url.lower():
+                    job.site = "glassdoor"
+                    continue
+                if fetched_desc and (len(fetched_desc) > len(job.description) or len(job.description) < 300):
+                    job.description = fetched_desc[:8000]
+                    job.pre_score = compute_pre_score(job.title, job.description)
+
+    verified: list[JobPosting] = []
+    for job in to_check:
+        if job.site.strip().lower() in BLOCKED_SITES or "glassdoor." in job.job_url.lower():
+            continue
+        if has_high_experience_requirement(f"{job.title}\n{job.description}"):
+            logger.info(
+                "Rejected '%s' @ %s after Apply-page verification (requires >= 1 year experience).",
+                job.title,
+                job.company,
+            )
+            continue
+        if LOW_PAY_SUPPORT_PATTERN.search(f"{job.title}\n{job.description}"):
+            continue
+        verified.append(job)
+
+    verified.sort(key=lambda j: j.pre_score, reverse=True)
+    return verified
 
 
 def scrape_all_jobs(
@@ -566,5 +728,4 @@ def scrape_all_jobs(
             logger.info("Found %d new candidate jobs for '%s' (%s).", len(batch), term, location)
             time.sleep(random.uniform(1.0, 2.0))
 
-    collected.sort(key=lambda j: j.pre_score, reverse=True)
-    return collected
+    return enrich_and_verify_jobs_from_apply_urls(collected)
