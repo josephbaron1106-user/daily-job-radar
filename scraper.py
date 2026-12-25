@@ -630,12 +630,15 @@ def scrape_all_jobs(
     seen_title_company: set[tuple[str, str]] = set()
     collected: list[JobPosting] = []
 
-    # 1. Direct ATS career boards (Greenhouse, Lever, Ashby)
-    if config.enable_ats_boards:
-        logger.info("Fetching direct ATS career boards for Chennai...")
+    # 1. Direct ATS career boards (Greenhouse, Lever, Ashby) + Instahyre
+    if config.enable_ats_boards or config.enable_instahyre:
+        logger.info("Fetching direct ATS career boards and Instahyre for Chennai...")
         try:
             ats_raw = fetch_all_ats_and_remote_jobs(
-                include_remote_feeds=config.enable_remote_feeds
+                company_slugs=None if config.enable_ats_boards else [],
+                include_remote_feeds=config.enable_remote_feeds,
+                include_instahyre=config.enable_instahyre,
+                locations=config.locations,
             )
             ats_postings = _normalize_ats_records(
                 ats_raw,

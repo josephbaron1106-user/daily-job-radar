@@ -92,6 +92,7 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(cfg.hours_old, 2)
         self.assertEqual(cfg.min_match_score, 75)
         self.assertTrue(cfg.enable_ats_boards)
+        self.assertTrue(cfg.enable_instahyre)
         self.assertFalse(cfg.enable_remote_feeds)
         self.assertIn("Java Full Stack Developer", DEFAULT_SEARCH_TERMS)
         self.assertIn("Forward Deployed Engineer", DEFAULT_SEARCH_TERMS)
@@ -369,7 +370,7 @@ class ScraperTests(unittest.TestCase):
 
 class AtsScraperTests(unittest.TestCase):
     def test_greenhouse_lever_ashby_strict_chennai_filtering(self) -> None:
-        def _fake_fetch_json(url: str, timeout: int = 10):
+        def _fake_fetch_json(url: str, timeout: int = 10, headers=None):
             if "boards-api.greenhouse.io/v1/boards/razorpay" in url:
                 return {
                     "jobs": [
@@ -456,6 +457,7 @@ class AtsScraperTests(unittest.TestCase):
             records = ats_scraper.fetch_all_ats_and_remote_jobs(
                 company_slugs=["razorpay", "chargebee", "zamp"],
                 include_remote_feeds=True,
+                include_instahyre=False,
             )
 
         self.assertEqual(len(records), 4)
@@ -511,6 +513,56 @@ class AtsScraperTests(unittest.TestCase):
         self.assertEqual(first_run[0].site, "lever")
         self.assertEqual(first_run[0].location, "Chennai, India")
         self.assertEqual(len(second_run), 0)
+
+    def test_instahyre_fetcher_normalizes_and_filters_chennai(self) -> None:
+        def _fake_fetch_json(url: str, timeout: int = 15, headers=None):
+            if "instahyre.com/api/v1/candidate_opportunities/job_search" in url:
+                return {
+                    "objects": [
+                        {
+                            "id": 633041,
+                            "title": "Java Full Stack Developer - Spring Boot & React",
+                            "public_url": "https://www.instahyre.com/job-633041-java-full-stack-at-citi-chennai/",
+                            "locations": "Chennai",
+                            "keywords": ["Java", "Spring Boot", "React", "REST"],
+                            "reviewed_at": "2026-12-25T08:00:00Z",
+                            "employer": {
+                                "company_name": "Citi",
+                                "company_tagline": "Global financial technology",
+                                "instahyre_note_short": "Engineering team in Chennai.",
+                            },
+                        },
+                        {
+                            "id": 999999,
+                            "title": "Java Backend Developer",
+                            "public_url": "https://www.instahyre.com/job-999999-java-bengaluru/",
+                            "locations": "Bengaluru",
+                            "keywords": ["Java"],
+                            "employer": {"company_name": "OtherCo"},
+                        },
+                        {
+                            "id": 888888,
+                            "title": "Sales Associate",
+                            "public_url": "https://www.instahyre.com/job-888888-sales-chennai/",
+                            "locations": "Chennai",
+                            "keywords": ["Sales"],
+                            "employer": {"company_name": "RetailCo"},
+                        },
+                    ]
+                }
+            return None
+
+        with patch("ats_scraper._fetch_json", side_effect=_fake_fetch_json):
+            records = ats_scraper.fetch_instahyre_jobs(
+                locations=["Chennai"],
+                skills=["Java", "REST"],
+            )
+
+        self.assertEqual(len(records), 1)
+        self.assertEqual(records[0]["source_portal"], "instahyre")
+        self.assertEqual(records[0]["company"], "Citi")
+        self.assertEqual(records[0]["location"], "Chennai")
+        self.assertEqual(format_source_portal_label("instahyre"), "Instahyre")
 
 
 class MatcherAndStorageTests(unittest.TestCase):

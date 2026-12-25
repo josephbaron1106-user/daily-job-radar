@@ -38,6 +38,7 @@ SOURCE_PORTAL_LABELS: dict[str, str] = {
     "naukri": "Naukri",
     "indeed": "Indeed",
     "linkedin": "LinkedIn",
+    "instahyre": "Instahyre",
     "google": "Google Jobs",
     "greenhouse": "Company Career Page (Greenhouse)",
     "lever": "Company Career Page (Lever)",

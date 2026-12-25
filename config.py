@@ -112,6 +112,7 @@ class RadarConfig:
     ai_batch_size: int = 5
     seen_retention_days: int = 60
     enable_ats_boards: bool = True
+    enable_instahyre: bool = True
     enable_remote_feeds: bool = False
     exclude_title_keywords: list[str] = field(
         default_factory=lambda: list(DEFAULT_EXCLUDE_TITLE_KEYWORDS)
@@ -151,6 +152,7 @@ def load_config() -> RadarConfig:
         ai_batch_size=_parse_int_env("AI_BATCH_SIZE", 5),
         seen_retention_days=_parse_int_env("SEEN_RETENTION_DAYS", 60),
         enable_ats_boards=os.getenv("ENABLE_ATS_BOARDS", "true").strip().lower() != "false",
+        enable_instahyre=os.getenv("ENABLE_INSTAHYRE", "true").strip().lower() != "false",
         enable_remote_feeds=os.getenv("ENABLE_REMOTE_FEEDS", "false").strip().lower() == "true",
         exclude_title_keywords=_parse_csv_env(
             "EXCLUDE_TITLE_KEYWORDS", DEFAULT_EXCLUDE_TITLE_KEYWORDS

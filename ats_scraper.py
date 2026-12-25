@@ -11,6 +11,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from typing import Any
+from urllib.parse import urlencode
 
 logger = logging.getLogger(__name__)
 
@@ -18,6 +19,23 @@ REQUEST_HEADERS = {
     "User-Agent": "DailyJobRadar/2.0 (+https://github.com/josephbaron1106-user/daily-job-radar)",
     "Accept": "application/json",
 }
+
+INSTAHYRE_HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+    ),
+    "Accept": "application/json, text/plain, */*",
+    "Referer": "https://www.instahyre.com/fresher-jobs-in-chennai/",
+}
+
+DEFAULT_INSTAHYRE_SKILLS = [
+    "Java",
+    "Spring Boot",
+    "REST",
+    "AWS",
+    "JavaScript",
+]
 
 # Product & AI startups / GCCs hiring in Chennai / Bengaluru on public ATS boards.
 DEFAULT_COMPANY_SLUGS: list[str] = [
@@ -87,8 +105,12 @@ def normalize_ats_job(
     }
 
 
-def _fetch_json(url: str, timeout: int = 10) -> Any | None:
-    req = urllib.request.Request(url, headers=REQUEST_HEADERS, method="GET")
+def _fetch_json(
+    url: str,
+    timeout: int = 10,
+    headers: dict[str, str] | None = None,
+) -> Any | None:
+    req = urllib.request.Request(url, headers=headers or REQUEST_HEADERS, method="GET")
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             if resp.status != 200:
@@ -336,11 +358,90 @@ def fetch_remotive_jobs() -> list[dict[str, str]]:
     return jobs_out
 
 
+def fetch_instahyre_jobs(
+    locations: list[str] | None = None,
+    skills: list[str] | None = None,
+) -> list[dict[str, str]]:
+    """Fetch fresher (years=0) engineering roles in target Indian cities from Instahyre."""
+    target_locations = locations or ["Chennai"]
+    target_skills = skills or DEFAULT_INSTAHYRE_SKILLS
+    seen_urls: set[str] = set()
+    jobs_out: list[dict[str, str]] = []
+
+    for loc in target_locations:
+        for skill in target_skills:
+            query = urlencode(
+                {
+                    "jobLocations": loc,
+                    "years": 0,
+                    "skills": skill,
+                    "limit": 35,
+                    "offset": 0,
+                }
+            )
+            url = f"https://www.instahyre.com/api/v1/candidate_opportunities/job_search?{query}"
+            data = _fetch_json(url, timeout=15, headers=INSTAHYRE_HEADERS)
+            if not isinstance(data, dict):
+                continue
+
+            for item in data.get("objects", []):
+                if not isinstance(item, dict):
+                    continue
+                title = str(item.get("title") or "").strip()
+                apply_url = str(item.get("public_url") or "").strip()
+                job_loc = str(item.get("locations") or "").strip()
+                if not (title and apply_url) or apply_url in seen_urls:
+                    continue
+                if not is_target_ats_location(job_loc):
+                    continue
+
+                employer = item.get("employer") or {}
+                company = (
+                    str(employer.get("company_name") or "").strip()
+                    if isinstance(employer, dict)
+                    else ""
+                ) or "Unknown Company"
+                tagline = (
+                    str(employer.get("company_tagline") or "").strip()
+                    if isinstance(employer, dict)
+                    else ""
+                )
+                note = (
+                    str(employer.get("instahyre_note_short") or employer.get("instahyre_note") or "").strip()
+                    if isinstance(employer, dict)
+                    else ""
+                )
+                keywords = [str(k).strip() for k in (item.get("keywords") or []) if str(k).strip()]
+                skills_str = ", ".join(keywords)
+                desc_parts = [p for p in (f"Skills: {skills_str}" if skills_str else "", tagline, note) if p]
+                desc = " | ".join(desc_parts)
+
+                if not is_relevant_role(title, f"{skills_str}\n{desc}"):
+                    continue
+
+                seen_urls.add(apply_url)
+                jobs_out.append(
+                    normalize_ats_job(
+                        title=title,
+                        company=company,
+                        location=job_loc or loc,
+                        apply_url=apply_url,
+                        source_portal="instahyre",
+                        posted_at=str(item.get("reviewed_at") or "")[:10],
+                        description=desc,
+                    )
+                )
+
+    return jobs_out
+
+
 def fetch_all_ats_and_remote_jobs(
     company_slugs: list[str] | None = None,
     include_remote_feeds: bool = False,
+    include_instahyre: bool = True,
+    locations: list[str] | None = None,
 ) -> list[dict[str, str]]:
-    """Concurrently fetch Chennai openings across Greenhouse, Lever, and Ashby (plus optional feeds)."""
+    """Concurrently fetch Chennai openings across Greenhouse, Lever, Ashby, and Instahyre."""
     slugs = company_slugs if company_slugs is not None else DEFAULT_COMPANY_SLUGS
     tasks: list[tuple[str, Any, tuple[Any, ...]]] = []
 
@@ -348,6 +449,9 @@ def fetch_all_ats_and_remote_jobs(
         tasks.append((f"greenhouse:{slug}", fetch_greenhouse_board, (slug,)))
         tasks.append((f"lever:{slug}", fetch_lever_board, (slug,)))
         tasks.append((f"ashby:{slug}", fetch_ashby_board, (slug,)))
+
+    if include_instahyre:
+        tasks.append(("instahyre", fetch_instahyre_jobs, (locations,)))
 
     if include_remote_feeds:
         tasks.append(("arbeitnow", fetch_arbeitnow_jobs, ()))
