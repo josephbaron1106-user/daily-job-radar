@@ -2620,5 +2620,45 @@
     "track": "[TRACK 1: JAVA FULL STACK]",
     "score": 20,
     "url": "https://www.naukri.com/job-listings-artificial-intelligence-developer-matid-technologies-chennai-4-to-8-years-021226052999"
+  },
+  "f7bb1920e1cd1dcf": {
+    "first_seen": "2026-12-28T10:47:54+00:00",
+    "title": "Frontend Developer",
+    "company": "LowerPlane",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 88,
+    "url": "https://www.linkedin.com/jobs/view/4505576150"
+  },
+  "fef821ca69995273": {
+    "first_seen": "2026-12-28T10:47:54+00:00",
+    "title": "Wiz.io (AWS/GCP) - Consultant",
+    "company": "Deloitte",
+    "track": "[TRACK 2: FDE]",
+    "score": 35,
+    "url": "https://www.linkedin.com/jobs/view/4456020242"
+  },
+  "7c6943611d049f64": {
+    "first_seen": "2026-12-28T10:47:54+00:00",
+    "title": "Full Stack Back End Developer",
+    "company": "Vervenest Technologies",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 30,
+    "url": "https://www.naukri.com/job-listings-full-stack-back-end-developer-vervenest-technologies-hyderabad-chennai-bengaluru-6-to-10-years-281226011903"
+  },
+  "0849f9d9342e1d67": {
+    "first_seen": "2026-12-28T10:47:54+00:00",
+    "title": "Site Reliability Engineer",
+    "company": "Scoutit",
+    "track": "[TRACK 2: FDE]",
+    "score": 30,
+    "url": "https://www.linkedin.com/jobs/view/4505570387"
+  },
+  "bc8c95538842810c": {
+    "first_seen": "2026-12-28T10:47:54+00:00",
+    "title": "Software Engineer III - GBS IND",
+    "company": "Bank of America",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 25,
+    "url": "https://www.linkedin.com/jobs/view/4469320678"
   }
 }
