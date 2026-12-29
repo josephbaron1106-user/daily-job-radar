@@ -2708,5 +2708,29 @@
     "track": "[TRACK 1: JAVA FULL STACK]",
     "score": 20,
     "url": "https://www.naukri.com/job-listings-software-tester-and-software-developer-career-gap-candidates-independent-recruitment-consultant-freelancer-chennai-0-to-5-years-291226018229"
+  },
+  "4f07c8601acb66b9": {
+    "first_seen": "2026-12-29T18:15:00+00:00",
+    "title": "Java Developer",
+    "company": "Luminite Services",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 85,
+    "url": "https://www.naukri.com/job-listings-java-developer-luminite-services-chennai-bengaluru-6-to-11-years-291226026132"
+  },
+  "a6cbff86ce986685": {
+    "first_seen": "2026-12-29T18:15:00+00:00",
+    "title": "Product Engineer(Adv+Elite) Development Engineering-Husky (India), Chennai",
+    "company": "Husky Technologies",
+    "track": "[TRACK 2: FDE]",
+    "score": 65,
+    "url": "https://www.linkedin.com/jobs/view/4506223952"
+  },
+  "4a55258d6a3b755a": {
+    "first_seen": "2026-12-29T18:15:00+00:00",
+    "title": "Technical business coordinator",
+    "company": "PharynxAI",
+    "track": "[TRACK 2: FDE]",
+    "score": 30,
+    "url": "https://www.linkedin.com/jobs/view/4506225910"
   }
 }
