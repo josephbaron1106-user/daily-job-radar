@@ -2980,5 +2980,69 @@
     "track": "[TRACK 1: JAVA FULL STACK]",
     "score": 20,
     "url": "https://www.linkedin.com/jobs/view/4499776247"
+  },
+  "3471eb28ad99677f": {
+    "first_seen": "2027-01-02T09:54:57+00:00",
+    "title": "Java Backend Developer",
+    "company": "Scoutit",
+    "track": "[TRACK 1: JAVA FULL STACK]",
+    "score": 85,
+    "url": "https://www.linkedin.com/jobs/view/4507133642"
+  },
+  "8ff84d05c4e1cfa5": {
+    "first_seen": "2027-01-02T09:54:57+00:00",
+    "title": "Cloud Engineer",
+    "company": "Novac Technology Solutions",
+    "track": "[TRACK 2: FDE]",
+    "score": 85,
+    "url": "https://www.linkedin.com/jobs/view/4507964904"
+  },
+  "150ff03fbd1df826": {
+    "first_seen": "2027-01-02T09:54:57+00:00",
+    "title": "Kinaxis Integration – Consultant, Technical Transformation",
+    "company": "Deloitte",
+    "track": "[TRACK 2: FDE]",
+    "score": 70,
+    "url": "https://www.linkedin.com/jobs/view/4475127301"
+  },
+  "d0c9c1bde0437f11": {
+    "first_seen": "2027-01-02T09:54:57+00:00",
+    "title": "Field Service Engineer",
+    "company": "Nordson Corporation",
+    "track": "[TRACK 2: FDE]",
+    "score": 40,
+    "url": "https://www.linkedin.com/jobs/view/4475425744"
+  },
+  "57a73f98de8857b9": {
+    "first_seen": "2027-01-02T09:54:57+00:00",
+    "title": "Software Engineer III",
+    "company": "NCR Voyix",
+    "track": "[TRACK 2: FDE]",
+    "score": 30,
+    "url": "https://www.linkedin.com/jobs/view/4492420968"
+  },
+  "a3b6f582146a5bf5": {
+    "first_seen": "2027-01-02T09:54:57+00:00",
+    "title": "IFS ERP Technical -Consultant, Technical Transformation",
+    "company": "Deloitte",
+    "track": "[TRACK 2: FDE]",
+    "score": 30,
+    "url": "https://www.linkedin.com/jobs/view/4500120915"
+  },
+  "8a8646eb5db72b95": {
+    "first_seen": "2027-01-02T09:54:57+00:00",
+    "title": "Associate Engineer - PAS X (Manufacturing Execution System)",
+    "company": "AstraZeneca",
+    "track": "[TRACK 2: FDE]",
+    "score": 20,
+    "url": "https://www.linkedin.com/jobs/view/4500175137"
+  },
+  "63ff0bb3f90a73c1": {
+    "first_seen": "2027-01-02T09:54:57+00:00",
+    "title": "Software Engineer III",
+    "company": "Pearson",
+    "track": "[TRACK 2: FDE]",
+    "score": 20,
+    "url": "https://www.linkedin.com/jobs/view/4474999934"
   }
 }
